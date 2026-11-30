@@ -154,11 +154,23 @@ describe('toReturnToPath', () => {
     ['/feed/%61dd-post', '/feed/add-post'],
     ['/feed/%2F%2Fexample.com', '/feed/%2F%2Fexample.com'],
     ['/feed/caf%C3%A9', '/feed/caf%C3%A9'],
+    ['/feed/%252e%252e', '/feed/%252e%252e'],
   ])('opens %s as %s', (path, expected) => {
     expect(toReturnToPath(path)).toBe(expected);
   });
 
-  it.each(['/', '/sign-in', '/../sign-in', '/feed', '//example.com/x', 'https://example.com/feed/1'])(
+  it.each([
+    '/',
+    '/sign-in',
+    '/../sign-in',
+    '/feed',
+    '/feed/%2e%2e',
+    '/feed/%2E',
+    '/feed/.%2e',
+    '/feed/1/%2e%2e',
+    '//example.com/x',
+    'https://example.com/feed/1',
+  ])(
     'has no return-to path for %s',
     (path) => {
       expect(toReturnToPath(path)).toBeNull();
