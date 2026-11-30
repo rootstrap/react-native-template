@@ -9,6 +9,7 @@ import {
   isOnScreen,
   isReturnToPath,
   toAppPath,
+  toReturnToPath,
 } from '@/lib/auth/deep-link-path';
 
 describe('toAppPath', () => {
@@ -140,6 +141,29 @@ describe('isReturnToPath', () => {
   ])('does not return to the auth screen %s resolves to', (url) => {
     expect(isReturnToPath(toAppPath(url))).toBe(false);
   });
+});
+
+describe('toReturnToPath', () => {
+  it.each([
+    ['/feed/1', '/feed/1'],
+    ['/feed/1?ref=email', '/feed/1?ref=email'],
+    ['/%28app%29/settings', '/settings'],
+    ['/(app)/style', '/style'],
+    ['/sign-in/../feed/1', '/feed/1'],
+    ['/feed/./1', '/feed/1'],
+    ['/feed/%61dd-post', '/feed/add-post'],
+    ['/feed/%2F%2Fexample.com', '/feed/%2F%2Fexample.com'],
+    ['/feed/caf%C3%A9', '/feed/caf%C3%A9'],
+  ])('opens %s as %s', (path, expected) => {
+    expect(toReturnToPath(path)).toBe(expected);
+  });
+
+  it.each(['/', '/sign-in', '/../sign-in', '/feed', '//example.com/x', 'https://example.com/feed/1'])(
+    'has no return-to path for %s',
+    (path) => {
+      expect(toReturnToPath(path)).toBeNull();
+    },
+  );
 });
 
 describe('isOnScreen', () => {

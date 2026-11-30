@@ -75,12 +75,21 @@ function matchesRoute(segments: ReadonlyArray<string>, route: ReadonlyArray<stri
     && route.every((part, index) => DYNAMIC_SEGMENT.test(part) || part === segments[index]);
 }
 
-export function isReturnToPath(path: string): path is Extract<Href, string> {
+export function toReturnToPath(path: string): Extract<Href, string> | null {
   if (!isInAppPath(path)) {
-    return false;
+    return null;
   }
   const segments = getRouteSegments(path);
-  return RETURN_TO_ROUTES.some(route => matchesRoute(segments, route));
+  if (!RETURN_TO_ROUTES.some(route => matchesRoute(segments, route))) {
+    return null;
+  }
+  const queryIndex = path.indexOf('?');
+  const query = queryIndex === -1 ? '' : path.slice(queryIndex);
+  return `/${segments.map(encodeURIComponent).join('/')}${query}`;
+}
+
+export function isReturnToPath(path: string): path is Extract<Href, string> {
+  return toReturnToPath(path) !== null;
 }
 
 export function isOnScreen(segments: ReadonlyArray<string>, screens: ReadonlyArray<string>): boolean {

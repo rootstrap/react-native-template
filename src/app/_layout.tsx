@@ -4,18 +4,19 @@ import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { Stack, ThemeProvider, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import * as React from 'react';
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import FlashMessage from 'react-native-flash-message';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { APIProvider } from '@/api';
 
 import interceptors from '@/api/common/interceptors';
+import { rememberProtectedLink } from '@/app/+native-intent';
 import { AnalyticsProvider } from '@/components/providers/analytics';
 import { useAnalyticsScreenTracking, useAnalyticsSessionReset } from '@/components/providers/analytics-tracking';
 import { AuthProvider, hasValidSession, useAuth } from '@/components/providers/auth';
 import { consoleAnalyticsProvider, hydrateAuth, loadSelectedTheme, useIsFirstTime } from '@/lib';
-import { AUTH_SCREENS, AUTHENTICATED_SCREENS, isOnScreen, isReturnToPath } from '@/lib/auth/deep-link-path';
+import { AUTH_SCREENS, AUTHENTICATED_SCREENS, isOnScreen, toReturnToPath } from '@/lib/auth/deep-link-path';
 import { getFallbackRoute } from '@/lib/auth/get-fallback-route';
 import { clearPendingDeepLink, usePendingDeepLink } from '@/lib/auth/pending-deep-link';
 import { useSyncLanguageWithOS } from '@/lib/i18n';
@@ -32,6 +33,9 @@ export const unstable_settings = {
 hydrateAuth();
 loadSelectedTheme();
 interceptors();
+if (Platform.OS === 'web' && typeof window !== 'undefined') {
+  rememberProtectedLink(window.location.href);
+}
 // Analytics providers the app reports to. Add real vendor adapters here.
 const analyticsProviders = [consoleAnalyticsProvider];
 // Prevent the splash screen from auto-hiding before asset loading is complete.
@@ -59,10 +63,8 @@ function AnalyticsTrackers() {
   return null;
 }
 
-function PendingDeepLinkHandler() {
+function useOpenPendingDeepLink({ isAuthenticated, isFirstTime }: { isAuthenticated: boolean; isFirstTime: boolean }) {
   const router = useRouter();
-  const { isAuthenticated } = useAuth();
-  const [isFirstTime] = useIsFirstTime();
   const segments: ReadonlyArray<string> = useSegments();
   const pendingDeepLink = usePendingDeepLink.use.path();
 
@@ -76,8 +78,9 @@ function PendingDeepLinkHandler() {
     }
     if (isAuthenticated && hasValidSession() && segments[0] === '(app)') {
       clearPendingDeepLink();
-      if (isReturnToPath(pendingDeepLink)) {
-        router.push(pendingDeepLink);
+      const returnTo = toReturnToPath(pendingDeepLink);
+      if (returnTo !== null) {
+        router.push(returnTo);
       }
       return;
     }
@@ -88,19 +91,17 @@ function PendingDeepLinkHandler() {
       clearPendingDeepLink();
     }
   }, [isAuthenticated, isFirstTime, pendingDeepLink, router, segments]);
-
-  return null;
 }
 
 function GuardedStack() {
   const { isAuthenticated } = useAuth();
   const [isFirstTime] = useIsFirstTime();
   const fallbackRoute = getFallbackRoute({ isFirstTime, isAuthenticated });
+  useOpenPendingDeepLink({ isAuthenticated, isFirstTime });
 
   return (
     <>
       <AnalyticsTrackers />
-      <PendingDeepLinkHandler />
       <Stack>
         <Stack.Protected guard={isFirstTime} redirectTo={fallbackRoute}>
           <Stack.Screen name="onboarding" options={{ headerShown: false }} />

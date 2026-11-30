@@ -2,6 +2,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { Stack } from 'expo-router';
 import { hideAsync } from 'expo-splash-screen';
 import { Children, isValidElement } from 'react';
+import { Platform } from 'react-native';
 
 import RootLayout from '@/app/_layout';
 import { hasValidSession, useAuth } from '@/components/providers/auth';
@@ -46,10 +47,12 @@ jest.mock('expo-router', () => {
 jest.mock('@/components/providers/auth', () => ({
   AuthProvider: ({ children }: { children: ReactNode }) => children,
   hasValidSession: jest.fn(),
+  syncSession: jest.fn(),
   useAuth: jest.fn(),
 }));
 
 jest.mock('@/lib/hooks/use-is-first-time', () => ({
+  getIsFirstTime: jest.fn(() => false),
   useIsFirstTime: jest.fn(),
 }));
 
@@ -216,6 +219,23 @@ describe('RootLayout guards', () => {
     },
   );
 
+  it.each([
+    ['/%28app%29/settings', '/settings'],
+    ['/(app)/style', '/style'],
+    ['/sign-in/../feed/1', '/feed/1'],
+    ['/feed/./1?ref=email', '/feed/1?ref=email'],
+    ['/feed/%2F%2Fexample.com', '/feed/%2F%2Fexample.com'],
+  ])('opens the pending link %s as %s after login', (pendingPath, expected) => {
+    setPendingDeepLink(pendingPath);
+    render(<RootLayout />);
+
+    setAuthenticated(true);
+    rerenderAt(['(app)']);
+
+    expect(mockPush).toHaveBeenCalledTimes(1);
+    expect(mockPush).toHaveBeenCalledWith(expected);
+  });
+
   it('shows onboarding first and discards the pending link', () => {
     mockUseIsFirstTime.mockReturnValue([true, jest.fn()]);
     setPendingDeepLink('/feed/1');
@@ -299,5 +319,41 @@ describe('RootLayout while auth is hydrating', () => {
 
     expect(guardFor('feed/add-post')).toMatchObject({ guard: false });
     expect(mockHideSplash).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('RootLayout on web', () => {
+  const originalOS = Platform.OS;
+  const originalLocation = Object.getOwnPropertyDescriptor(globalThis, 'location');
+
+  function openOnWeb(href: string) {
+    Object.defineProperty(globalThis, 'location', { configurable: true, value: { href } });
+    let path: string | null = null;
+    jest.isolateModules(() => {
+      const { Platform: isolatedPlatform } = jest.requireActual<typeof import('react-native')>('react-native');
+      Object.defineProperty(isolatedPlatform, 'OS', { configurable: true, get: () => 'web' });
+      require('@/app/_layout');
+      const { usePendingDeepLink: isolatedStore } = jest.requireActual<typeof import('@/lib/auth/pending-deep-link')>('@/lib/auth/pending-deep-link');
+      path = isolatedStore.getState().path;
+    });
+    return path;
+  }
+
+  afterEach(() => {
+    Object.defineProperty(Platform, 'OS', { configurable: true, get: () => originalOS });
+    if (originalLocation === undefined) {
+      Reflect.deleteProperty(globalThis, 'location');
+    }
+    else {
+      Object.defineProperty(globalThis, 'location', originalLocation);
+    }
+  });
+
+  it('remembers the protected page a logged-out visitor opened', () => {
+    expect(openOnWeb('http://localhost:8081/feed/1?ref=email')).toBe('/feed/1?ref=email');
+  });
+
+  it('remembers nothing for a public page', () => {
+    expect(openOnWeb('http://localhost:8081/sign-up')).toBeNull();
   });
 });

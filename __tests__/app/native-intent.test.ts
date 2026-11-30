@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react-native';
 import dayjs from 'dayjs';
 
-import { redirectSystemPath } from '@/app/+native-intent';
+import { redirectSystemPath, rememberProtectedLink } from '@/app/+native-intent';
 import { AuthProvider, clearTokens, storeTokens, useAuth } from '@/components/providers/auth';
 import { clearPendingDeepLink, setPendingDeepLink, usePendingDeepLink } from '@/lib/auth/pending-deep-link';
 import { storage } from '@/lib/storage';
@@ -50,6 +50,11 @@ describe('redirectSystemPath', () => {
     it('keeps the query string of the remembered link', () => {
       expect(redirectSystemPath({ path: 'RootstrapApp.staging://feed/1?ref=email', initial: false })).toBe('/sign-in');
       expect(pendingDeepLink()).toBe('/feed/1?ref=email');
+    });
+
+    it('remembers the link in the form the router can open', () => {
+      expect(redirectSystemPath({ path: 'RootstrapApp://%28app%29/settings', initial: false })).toBe('/sign-in');
+      expect(pendingDeepLink()).toBe('/settings');
     });
 
     it('treats an expired session as logged out', () => {
@@ -151,6 +156,27 @@ describe('redirectSystemPath', () => {
     setPendingDeepLink('/feed/1');
 
     expect(redirectSystemPath({ path, initial: true })).toBe(path);
+    expect(pendingDeepLink()).toBeNull();
+  });
+});
+
+describe('rememberProtectedLink', () => {
+  beforeEach(() => {
+    clearTokens();
+    clearPendingDeepLink();
+    completeOnboarding();
+  });
+
+  it('remembers a protected web page for a logged-out visitor', () => {
+    expect(rememberProtectedLink('http://localhost:8081/feed/1?ref=email')).toBe('/sign-in');
+    expect(pendingDeepLink()).toBe('/feed/1?ref=email');
+  });
+
+  it('remembers nothing for a logged-in visitor', () => {
+    logIn();
+    setPendingDeepLink('/feed/2');
+
+    expect(rememberProtectedLink('http://localhost:8081/feed/1')).toBeNull();
     expect(pendingDeepLink()).toBeNull();
   });
 });
