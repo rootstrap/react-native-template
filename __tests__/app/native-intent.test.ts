@@ -194,8 +194,8 @@ describe('redirectSystemPath with every scheme and universal links', () => {
     'RootstrapApp.qa://feed/42?ref=email&utm=a%20b&tag=x&tag=y',
     'RootstrapApp.staging://feed/42?ref=email&utm=a%20b&tag=x&tag=y',
     'rootstrapapp.development://feed/42?ref=email&utm=a%20b&tag=x&tag=y',
-    'https://asdolo.dev/feed/42?ref=email&utm=a%20b&tag=x&tag=y',
-    'http://asdolo.dev/feed/42?ref=email&utm=a%20b&tag=x&tag=y',
+    'https://example.com/feed/42?ref=email&utm=a%20b&tag=x&tag=y',
+    'http://example.com/feed/42?ref=email&utm=a%20b&tag=x&tag=y',
   ])('keeps the whole query of %s for the return trip', (path) => {
     expect(redirectSystemPath({ path, initial: false })).toBe('/sign-in');
     expect(pendingDeepLink()).toBe('/feed/42?ref=email&utm=a%20b&tag=x&tag=y');
@@ -203,7 +203,7 @@ describe('redirectSystemPath with every scheme and universal links', () => {
 
   it.each([
     ['RootstrapApp.development://feed/hello%20world', '/feed/hello%20world'],
-    ['https://asdolo.dev/feed/hello%20world?ref=email', '/feed/hello%20world?ref=email'],
+    ['https://example.com/feed/hello%20world?ref=email', '/feed/hello%20world?ref=email'],
   ])('keeps an encoded id in %s', (path, expected) => {
     expect(redirectSystemPath({ path, initial: false })).toBe('/sign-in');
     expect(pendingDeepLink()).toBe(expected);
@@ -211,7 +211,7 @@ describe('redirectSystemPath with every scheme and universal links', () => {
 
   it('opens a universal link to a protected screen unchanged for a logged-in user', () => {
     logIn();
-    const path = 'https://asdolo.dev/feed/42?ref=email';
+    const path = 'https://example.com/feed/42?ref=email';
 
     expect(redirectSystemPath({ path, initial: true })).toBe(path);
     expect(pendingDeepLink()).toBeNull();

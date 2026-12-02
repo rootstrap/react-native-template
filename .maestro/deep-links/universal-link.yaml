@@ -1,10 +1,10 @@
 appId: ${APP_ID}
 env:
-  LINK: https://asdolo.dev/feed/42?ref=email&utm=a%20b
+  LINK: https://${UL_HOST}/feed/42?ref=email&utm=a%20b
 tags:
   - universal-link
 ---
-# Needs the app verified for asdolo.dev (assetlinks.json / apple-app-site-association hosted there)
+# Needs a host verified for the app (assetlinks.json / apple-app-site-association hosted there), passed with -e UL_HOST=<host>
 # A password manager prompt left by a previous run would cover the app
 - runFlow: ../utils/dismiss-password-prompt.yaml
 - clearState

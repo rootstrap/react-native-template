@@ -124,7 +124,7 @@ describe('env', () => {
     });
 
     it('keeps a single domain', () => {
-      expect(parse('asdolo.dev')).toEqual(['asdolo.dev']);
+      expect(parse('example.com')).toEqual(['example.com']);
     });
 
     it('splits a list, trims the entries and ignores empty and repeated ones', () => {
