@@ -54,8 +54,13 @@ IDs use the prefix `GPL-<AREA>-<nnn>`. Types and the entry template are the same
 
 - Type: Upcoming (phones and tablets: updates blocked after **2027-02-01**). Mandatory for Android TV since 2026-08-01 and for Wear OS since 2026-09-15.
 - Applies to: apps with native code (`.so` files), targeting Android 15+. React Native, Expo, and Flutter apps always ship native code.
-- Check: list the `.so` files in a release AAB/APK and check that their LOAD segments are 16 KB aligned (`zipalign -c -P 16 -v 4 app.apk`, the `check_elf_alignment.sh` script from the Android guide, or Android Studio's APK Analyzer). Without a build, check that the versions of the framework, AGP (≥ 8.5.1), NDK (≥ r28), and native libraries are ones that announced 16 KB support.
-- Pass: every `.so` is 16 KB aligned.
+- Check: on a release APK (for an AAB, build one with `bundletool build-apks --mode=universal`), run two separate checks:
+  1. **ELF alignment** of every `.so`: each `LOAD` segment must have `Align` ≥ 2\*\*14 (16 KB). Use the `check_elf_alignment.sh` script from the Android guide, `llvm-objdump -p lib.so | grep LOAD`, or Android Studio's APK Analyzer (Alignment column).
+  2. **ZIP alignment** of the uncompressed `.so` entries in the APK: `zipalign -c -P 16 -v 4 app.apk`.
+
+  `zipalign` only checks offsets inside the ZIP. It doesn't detect libraries linked with 4 KB segments, so it never proves compliance on its own. Without a build artifact, check that the versions of the framework, AGP (≥ 8.5.1), NDK (≥ r28), and native libraries are ones that announced 16 KB support, and keep the status `Unverified`.
+
+- Pass: both checks pass for every `.so` in the release artifact.
 - Fix: upgrade AGP/NDK and the native libraries (or the framework version that bundles them). Rebuild any custom native code with `-Wl,-z,max-page-size=16384`.
 - Auto-fixable: Partial
 - Source: https://developer.android.com/guide/practices/page-sizes · https://support.google.com/googleplay/android-developer/answer/17492799

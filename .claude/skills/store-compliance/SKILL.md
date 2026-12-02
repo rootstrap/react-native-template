@@ -68,7 +68,7 @@ Produce the report exactly as laid out in `references/report-format.md`:
 
 Executive Summary → Critical Blockers → Potential Rejection Risks → Upcoming Requirements → Recommendations → Manual Verification Required → Action Plan → Not Applicable (collapsed list).
 
-Present it in chat. If it is long, show the Executive Summary, Critical Blockers and the Action Plan in chat and write the full report to the export file (see Export below), telling the user where it is.
+Present it in chat. If it is long, show the Executive Summary, Critical Blockers and the Action Plan in chat, and offer to export the full report (option 5 in Phase 5). Don't write the export file during Phase 4: like everything before Phase 5, this phase is read-only.
 
 ### Phase 5 — Interactive resolution
 
@@ -98,10 +98,10 @@ Implement using `references/remediation.md`.
 
 ## Export
 
-When the user asks to export (or the report is too long for chat):
+Only when the user explicitly asks to export (option 5, or in their own words). A long report is not a reason to export without asking.
 
-- Write the report to `STORE_COMPLIANCE_REPORT.md` at the repo root, overwriting any existing file.
-- Make sure it is ignored by git. If it is missing from `.gitignore`, append:
+- Write the report to `STORE_COMPLIANCE_REPORT.md` at the repo root. If the file already exists, ask before overwriting it.
+- Make sure it is ignored by git. If it is missing from `.gitignore`, tell the user and append the entry below (it's part of the approved export):
 
 ```gitignore
 # Store compliance report scratchpad (agents)

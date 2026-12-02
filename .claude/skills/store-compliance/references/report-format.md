@@ -95,7 +95,7 @@ App profile: <the fingerprint flags that turned on conditional policies>
 Status rules for the summary:
 
 - **Not ready**: at least one Confirmed Blocker.
-- **Ready with risks**: no Confirmed Blocker, but any Risk ≥ Medium, or any Unverified that could be a Blocker.
+- **Ready with risks**: no Confirmed Blocker, but any Confirmed or Risk finding of Medium severity or higher, or any Unverified that could be a Blocker.
 - **Ready**: neither of the above.
 
 ## Release Readiness Delta (after fixes)
