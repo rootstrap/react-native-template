@@ -17,14 +17,9 @@ export function rememberProtectedLink(url: string): Extract<Href, string> | null
     }
 
     syncSession();
-    const isFirstTime = getIsFirstTime();
-    if (isFirstTime) {
-      clearPendingDeepLink();
-    }
-    else {
-      setPendingDeepLink(returnTo);
-    }
-    return getFallbackRoute({ isFirstTime, isAuthenticated: false });
+    // Remember the link even on first launch: the user still has to go through onboarding and sign-in
+    setPendingDeepLink(returnTo);
+    return getFallbackRoute({ isFirstTime: getIsFirstTime(), isAuthenticated: false });
   }
   catch {
     clearPendingDeepLink();

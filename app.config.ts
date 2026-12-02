@@ -1,7 +1,7 @@
 import type { ConfigContext, ExpoConfig } from '@expo/config';
 import type { AppIconBadgeConfig } from 'app-icon-badge/types';
 
-import { ClientEnv, Env } from './env';
+import { ClientEnv, Env, parseAssociatedDomains } from './env';
 
 const appIconBadgeConfig: AppIconBadgeConfig = {
   enabled: Env.APP_ENV !== 'production',
@@ -18,6 +18,57 @@ const appIconBadgeConfig: AppIconBadgeConfig = {
     },
   ],
 };
+
+const associatedDomains = parseAssociatedDomains(Env.ASSOCIATED_DOMAIN);
+const hasAssociatedDomains = associatedDomains.length > 0;
+
+// mode=developer skips Apple's CDN cache so non-production builds pick up AASA changes right away
+const associatedDomainsIOS = hasAssociatedDomains
+  ? associatedDomains.map(domain => `applinks:${domain}${Env.APP_ENV === 'production' ? '' : '?mode=developer'}`)
+  : undefined;
+
+const intentFiltersAndroid = hasAssociatedDomains
+  ? [
+      {
+        action: 'VIEW',
+        autoVerify: true,
+        category: ['BROWSABLE', 'DEFAULT'],
+        data: associatedDomains.flatMap(host => [
+          { scheme: 'https', host },
+          { scheme: 'http', host },
+        ]),
+      },
+    ]
+  : undefined;
+
+const plugins: NonNullable<ExpoConfig['plugins']> = [
+  [
+    'expo-build-properties',
+    {
+      ios: {
+        deploymentTarget: '16.4',
+      },
+    },
+  ],
+  [
+    'expo-splash-screen',
+    {
+      backgroundColor: '#000000',
+      image: './assets/splash-icon.png',
+      imageWidth: 150,
+    },
+  ],
+  [
+    'expo-font',
+    {
+      fonts: ['./assets/fonts/Inter.ttf'],
+    },
+  ],
+  'expo-dev-client',
+  'expo-localization',
+  ['expo-router', { sitemap: Env.APP_ENV !== 'production' }],
+  ['app-icon-badge', appIconBadgeConfig],
+];
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
@@ -44,6 +95,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     config: {
       usesNonExemptEncryption: false,
     },
+    associatedDomains: associatedDomainsIOS,
   },
   experiments: {
     typedRoutes: true,
@@ -54,39 +106,13 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       backgroundColor: '#2E3C4B',
     },
     package: Env.PACKAGE,
+    intentFilters: intentFiltersAndroid,
   },
   web: {
     favicon: './assets/favicon.png',
     bundler: 'metro',
   },
-  plugins: [
-    [
-      'expo-build-properties',
-      {
-        ios: {
-          deploymentTarget: '16.4',
-        },
-      },
-    ],
-    [
-      'expo-splash-screen',
-      {
-        backgroundColor: '#000000',
-        image: './assets/splash-icon.png',
-        imageWidth: 150,
-      },
-    ],
-    [
-      'expo-font',
-      {
-        fonts: ['./assets/fonts/Inter.ttf'],
-      },
-    ],
-    'expo-dev-client',
-    'expo-localization',
-    ['expo-router', { sitemap: Env.APP_ENV !== 'production' }],
-    ['app-icon-badge', appIconBadgeConfig],
-  ],
+  plugins,
   extra: {
     ...ClientEnv,
     eas: {

@@ -2,6 +2,8 @@ import type { Href } from 'expo-router';
 
 import { unwrapDevLaunchURL } from 'expo-linking';
 
+export const ONBOARDING_SCREENS: ReadonlyArray<string> = ['onboarding'];
+
 export const AUTH_SCREENS: ReadonlyArray<string> = ['sign-in', 'sign-up', 'forgot-password'];
 
 export const AUTHENTICATED_SCREENS: ReadonlyArray<string> = [

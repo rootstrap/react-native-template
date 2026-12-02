@@ -16,7 +16,7 @@ import { AnalyticsProvider } from '@/components/providers/analytics';
 import { useAnalyticsScreenTracking, useAnalyticsSessionReset } from '@/components/providers/analytics-tracking';
 import { AuthProvider, hasValidSession, useAuth } from '@/components/providers/auth';
 import { consoleAnalyticsProvider, hydrateAuth, loadSelectedTheme, useIsFirstTime } from '@/lib';
-import { AUTH_SCREENS, AUTHENTICATED_SCREENS, isOnScreen, toReturnToPath } from '@/lib/auth/deep-link-path';
+import { AUTH_SCREENS, AUTHENTICATED_SCREENS, isOnScreen, ONBOARDING_SCREENS, toReturnToPath } from '@/lib/auth/deep-link-path';
 import { getFallbackRoute } from '@/lib/auth/get-fallback-route';
 import { clearPendingDeepLink, usePendingDeepLink } from '@/lib/auth/pending-deep-link';
 import { useSyncLanguageWithOS } from '@/lib/i18n';
@@ -63,17 +63,13 @@ function AnalyticsTrackers() {
   return null;
 }
 
-function useOpenPendingDeepLink({ isAuthenticated, isFirstTime }: { isAuthenticated: boolean; isFirstTime: boolean }) {
+function useOpenPendingDeepLink({ isAuthenticated }: { isAuthenticated: boolean }) {
   const router = useRouter();
   const segments: ReadonlyArray<string> = useSegments();
   const pendingDeepLink = usePendingDeepLink.use.path();
 
   React.useEffect(() => {
     if (pendingDeepLink === null) {
-      return;
-    }
-    if (isFirstTime) {
-      clearPendingDeepLink();
       return;
     }
     if (isAuthenticated && hasValidSession() && segments[0] === '(app)') {
@@ -85,19 +81,20 @@ function useOpenPendingDeepLink({ isAuthenticated, isFirstTime }: { isAuthentica
       return;
     }
     const isWaitingForLogin = segments.length === 0
+      || isOnScreen(segments, ONBOARDING_SCREENS)
       || isOnScreen(segments, AUTH_SCREENS)
       || isOnScreen(segments, AUTHENTICATED_SCREENS);
     if (!isWaitingForLogin) {
       clearPendingDeepLink();
     }
-  }, [isAuthenticated, isFirstTime, pendingDeepLink, router, segments]);
+  }, [isAuthenticated, pendingDeepLink, router, segments]);
 }
 
 function GuardedStack() {
   const { isAuthenticated } = useAuth();
   const [isFirstTime] = useIsFirstTime();
   const fallbackRoute = getFallbackRoute({ isFirstTime, isAuthenticated });
-  useOpenPendingDeepLink({ isAuthenticated, isFirstTime });
+  useOpenPendingDeepLink({ isAuthenticated });
 
   return (
     <>

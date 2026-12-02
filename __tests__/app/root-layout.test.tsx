@@ -236,12 +236,33 @@ describe('RootLayout guards', () => {
     expect(mockPush).toHaveBeenCalledWith(expected);
   });
 
-  it('shows onboarding first and discards the pending link', () => {
+  it('shows onboarding first and keeps the pending link', () => {
     mockUseIsFirstTime.mockReturnValue([true, jest.fn()]);
+    mockSegments = ['onboarding'];
     setPendingDeepLink('/feed/1');
     render(<RootLayout />);
 
     expect(guardFor('feed/[id]').redirectTo).toBe('/onboarding');
+    expect(pendingDeepLink()).toBe('/feed/1');
+    expect(mockPush).not.toHaveBeenCalled();
+  });
+
+  it('opens the pending link with its params after onboarding and login', () => {
+    mockUseIsFirstTime.mockReturnValue([true, jest.fn()]);
+    mockSegments = ['onboarding'];
+    setPendingDeepLink('/feed/42?ref=email&utm=a%20b');
+    render(<RootLayout />);
+
+    mockUseIsFirstTime.mockReturnValue([false, jest.fn()]);
+    rerenderAt(['sign-in']);
+
+    expect(pendingDeepLink()).toBe('/feed/42?ref=email&utm=a%20b');
+
+    setAuthenticated(true);
+    rerenderAt(['(app)']);
+
+    expect(mockPush).toHaveBeenCalledTimes(1);
+    expect(mockPush).toHaveBeenCalledWith('/feed/42?ref=email&utm=a%20b');
     expect(pendingDeepLink()).toBeNull();
   });
 

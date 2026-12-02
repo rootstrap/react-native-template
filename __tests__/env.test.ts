@@ -13,6 +13,7 @@ const OTHER_SCRIPT = 'jest';
 type EnvModule = {
   Env: Record<string, unknown>;
   ClientEnv: Record<string, unknown>;
+  parseAssociatedDomains: (value: string | undefined) => Array<string>;
 };
 
 const loadEnv = (
@@ -66,7 +67,7 @@ describe('env', () => {
   it('keeps the base scheme in production', () => {
     const { ClientEnv } = loadEnv(VALID_ENV, RUN_SCRIPT, 'production');
 
-    expect(ClientEnv.SCHEME).toMatch(/^[A-Z][A-Z\d+.-]*$/i);
+    expect(ClientEnv.SCHEME).toMatch(/^[a-z][a-z\d+.-]*$/);
     expect(ClientEnv.SCHEME).not.toMatch(/\.(?:development|qa|staging|production)$/);
   });
 
@@ -78,6 +79,7 @@ describe('env', () => {
       const { Env, ClientEnv } = loadEnv(VALID_ENV, RUN_SCRIPT, appEnv);
 
       expect(ClientEnv.SCHEME).toBe(`${productionScheme}.${appEnv}`);
+      expect(ClientEnv.SCHEME).toBe(String(ClientEnv.SCHEME).toLowerCase());
       expect(Env.SCHEME).toBe(ClientEnv.SCHEME);
     },
   );
@@ -111,5 +113,37 @@ describe('env', () => {
     expect(Env.VAR_BOOL).toBeUndefined();
     expect(Env.API_URL).toBe('https://api.example.com');
     expect(ClientEnv.VAR_NUMBER).toBeUndefined();
+  });
+
+  describe('parseAssociatedDomains', () => {
+    const parse = (value: string | undefined) =>
+      loadEnv(VALID_ENV, OTHER_SCRIPT).parseAssociatedDomains(value);
+
+    it.each([undefined, '', '  ', ' , ,'])('returns no domains for %j', (value) => {
+      expect(parse(value)).toEqual([]);
+    });
+
+    it('keeps a single domain', () => {
+      expect(parse('asdolo.dev')).toEqual(['asdolo.dev']);
+    });
+
+    it('splits a list, trims the entries and ignores empty and repeated ones', () => {
+      expect(parse(' example.com, www.example.com ,,example.com,*.example.org ')).toEqual([
+        'example.com',
+        'www.example.com',
+        '*.example.org',
+      ]);
+    });
+
+    it.each(['https://example.com', 'example.com/path', 'example.com:8080', 'exa mple.com', 'example.com?x=1'])(
+      'throws for %j, which is not a plain host',
+      (value) => {
+        expect(() => parse(value)).toThrow(/Invalid ASSOCIATED_DOMAIN entry/);
+      },
+    );
+
+    it('throws when a single entry of the list is invalid', () => {
+      expect(() => parse('example.com,https://www.example.com')).toThrow(/https:\/\/www\.example\.com/);
+    });
   });
 });

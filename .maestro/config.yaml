@@ -1,9 +1,11 @@
 flows:
   - auth/*
   - app/*
+  - deep-links/*
 
 excludeTags:
   - util
+  - universal-link # needs asdolo.dev verified, run with `maestro test --include-tags=universal-link`
 
 executionOrder:
   continueOnFailure: false # default is true

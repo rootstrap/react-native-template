@@ -78,12 +78,12 @@ describe('redirectSystemPath', () => {
       expect(pendingDeepLink()).toBe('/feed/add-post');
     });
 
-    it('sends a protected link to onboarding on first launch and forgets it', () => {
+    it('sends a protected link to onboarding on first launch and remembers it for after login', () => {
       storage.remove('IS_FIRST_TIME');
       setPendingDeepLink('/feed/1');
 
-      expect(redirectSystemPath({ path: 'RootstrapApp://feed/add-post', initial: true })).toBe('/onboarding');
-      expect(pendingDeepLink()).toBeNull();
+      expect(redirectSystemPath({ path: 'rootstrapapp.development://feed/42?ref=email', initial: true })).toBe('/onboarding');
+      expect(pendingDeepLink()).toBe('/feed/42?ref=email');
     });
   });
 
@@ -177,6 +177,43 @@ describe('rememberProtectedLink', () => {
     setPendingDeepLink('/feed/2');
 
     expect(rememberProtectedLink('http://localhost:8081/feed/1')).toBeNull();
+    expect(pendingDeepLink()).toBeNull();
+  });
+});
+
+describe('redirectSystemPath with every scheme and universal links', () => {
+  beforeEach(() => {
+    clearTokens();
+    clearPendingDeepLink();
+    completeOnboarding();
+  });
+
+  it.each([
+    'RootstrapApp://feed/42?ref=email&utm=a%20b&tag=x&tag=y',
+    'RootstrapApp.development://feed/42?ref=email&utm=a%20b&tag=x&tag=y',
+    'RootstrapApp.qa://feed/42?ref=email&utm=a%20b&tag=x&tag=y',
+    'RootstrapApp.staging://feed/42?ref=email&utm=a%20b&tag=x&tag=y',
+    'rootstrapapp.development://feed/42?ref=email&utm=a%20b&tag=x&tag=y',
+    'https://asdolo.dev/feed/42?ref=email&utm=a%20b&tag=x&tag=y',
+    'http://asdolo.dev/feed/42?ref=email&utm=a%20b&tag=x&tag=y',
+  ])('keeps the whole query of %s for the return trip', (path) => {
+    expect(redirectSystemPath({ path, initial: false })).toBe('/sign-in');
+    expect(pendingDeepLink()).toBe('/feed/42?ref=email&utm=a%20b&tag=x&tag=y');
+  });
+
+  it.each([
+    ['RootstrapApp.development://feed/hello%20world', '/feed/hello%20world'],
+    ['https://asdolo.dev/feed/hello%20world?ref=email', '/feed/hello%20world?ref=email'],
+  ])('keeps an encoded id in %s', (path, expected) => {
+    expect(redirectSystemPath({ path, initial: false })).toBe('/sign-in');
+    expect(pendingDeepLink()).toBe(expected);
+  });
+
+  it('opens a universal link to a protected screen unchanged for a logged-in user', () => {
+    logIn();
+    const path = 'https://asdolo.dev/feed/42?ref=email';
+
+    expect(redirectSystemPath({ path, initial: true })).toBe(path);
     expect(pendingDeepLink()).toBeNull();
   });
 });
