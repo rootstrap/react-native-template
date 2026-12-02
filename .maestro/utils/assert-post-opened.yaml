@@ -1,0 +1,13 @@
+appId: ${APP_ID}
+tags:
+  - util
+---
+# A password prompt can appear at any moment after login and hide the app,
+# so dismiss it and assert again instead of waiting a fixed time
+- retry:
+    maxRetries: 3
+    commands:
+      - runFlow: ../utils/dismiss-password-prompt.yaml
+      - assertVisible:
+          id: post-id
+          text: 'id: 42'

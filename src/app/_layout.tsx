@@ -1,20 +1,24 @@
-import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
+import type { NativeStackNavigationOptions } from 'expo-router';
 
-import { Stack, ThemeProvider } from 'expo-router';
+import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
+import { Stack, ThemeProvider, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import * as React from 'react';
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import FlashMessage from 'react-native-flash-message';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { APIProvider } from '@/api';
 
 import interceptors from '@/api/common/interceptors';
+import { rememberProtectedLink } from '@/app/+native-intent';
 import { AnalyticsProvider } from '@/components/providers/analytics';
 import { useAnalyticsScreenTracking, useAnalyticsSessionReset } from '@/components/providers/analytics-tracking';
-import { AuthProvider, useAuth } from '@/components/providers/auth';
+import { AuthProvider, hasValidSession, useAuth } from '@/components/providers/auth';
 import { consoleAnalyticsProvider, hydrateAuth, loadSelectedTheme, useIsFirstTime } from '@/lib';
+import { AUTH_SCREENS, AUTHENTICATED_SCREENS, isOnScreen, ONBOARDING_SCREENS, toReturnToPath } from '@/lib/auth/deep-link-path';
 import { getFallbackRoute } from '@/lib/auth/get-fallback-route';
+import { clearPendingDeepLink, usePendingDeepLink } from '@/lib/auth/pending-deep-link';
 import { useSyncLanguageWithOS } from '@/lib/i18n';
 import { useThemeConfig } from '@/lib/use-theme-config';
 // Import  global CSS file
@@ -29,6 +33,9 @@ export const unstable_settings = {
 hydrateAuth();
 loadSelectedTheme();
 interceptors();
+if (Platform.OS === 'web' && typeof window !== 'undefined') {
+  rememberProtectedLink(window.location.href);
+}
 // Analytics providers the app reports to. Add real vendor adapters here.
 const analyticsProviders = [consoleAnalyticsProvider];
 // Prevent the splash screen from auto-hiding before asset loading is complete.
@@ -39,16 +46,55 @@ SplashScreen.setOptions({
   fade: true,
 });
 
+const GUARDED_SCREEN_OPTIONS: Readonly<Partial<Record<string, NativeStackNavigationOptions>>> = {
+  '(app)': { headerShown: false },
+  'sign-in': { headerShown: false },
+};
+
+function renderGuardedScreens(screens: ReadonlyArray<string>) {
+  return screens.map(name => (
+    <Stack.Screen key={name} name={name} options={GUARDED_SCREEN_OPTIONS[name]} />
+  ));
+}
+
 function AnalyticsTrackers() {
   useAnalyticsSessionReset();
   useAnalyticsScreenTracking();
   return null;
 }
 
+function useOpenPendingDeepLink({ isAuthenticated }: { isAuthenticated: boolean }) {
+  const router = useRouter();
+  const segments: ReadonlyArray<string> = useSegments();
+  const pendingDeepLink = usePendingDeepLink.use.path();
+
+  React.useEffect(() => {
+    if (pendingDeepLink === null) {
+      return;
+    }
+    if (isAuthenticated && hasValidSession() && segments[0] === '(app)') {
+      clearPendingDeepLink();
+      const returnTo = toReturnToPath(pendingDeepLink);
+      if (returnTo !== null) {
+        router.push(returnTo);
+      }
+      return;
+    }
+    const isWaitingForLogin = segments.length === 0
+      || isOnScreen(segments, ONBOARDING_SCREENS)
+      || isOnScreen(segments, AUTH_SCREENS)
+      || isOnScreen(segments, AUTHENTICATED_SCREENS);
+    if (!isWaitingForLogin) {
+      clearPendingDeepLink();
+    }
+  }, [isAuthenticated, pendingDeepLink, router, segments]);
+}
+
 function GuardedStack() {
   const { isAuthenticated } = useAuth();
   const [isFirstTime] = useIsFirstTime();
   const fallbackRoute = getFallbackRoute({ isFirstTime, isAuthenticated });
+  useOpenPendingDeepLink({ isAuthenticated });
 
   return (
     <>
@@ -59,14 +105,11 @@ function GuardedStack() {
         </Stack.Protected>
 
         <Stack.Protected guard={isAuthenticated} redirectTo={fallbackRoute}>
-          <Stack.Screen name="(app)" options={{ headerShown: false }} />
-          <Stack.Screen name="update-password" />
+          {renderGuardedScreens(AUTHENTICATED_SCREENS)}
         </Stack.Protected>
 
         <Stack.Protected guard={!isAuthenticated} redirectTo={fallbackRoute}>
-          <Stack.Screen name="sign-in" options={{ headerShown: false }} />
-          <Stack.Screen name="sign-up" />
-          <Stack.Screen name="forgot-password" />
+          {renderGuardedScreens(AUTH_SCREENS)}
         </Stack.Protected>
 
         <Stack.Screen
@@ -94,8 +137,14 @@ export default function RootLayout() {
 function RouterContent() {
   const { ready } = useAuth();
 
+  React.useEffect(() => {
+    if (ready) {
+      void SplashScreen.hideAsync();
+    }
+  }, [ready]);
+
   if (!ready) {
-    return <Stack />;
+    return null;
   }
 
   return <GuardedStack />;

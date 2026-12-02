@@ -1,0 +1,25 @@
+appId: ${APP_ID}
+env:
+  LINK: https://${UL_HOST}/feed/42?ref=email&utm=a%20b
+tags:
+  - universal-link
+---
+# Needs a host verified for the app (assetlinks.json / apple-app-site-association hosted there), passed with -e UL_HOST=<host>
+# A password manager prompt left by a previous run would cover the app
+- runFlow: ../utils/dismiss-password-prompt.yaml
+- clearState
+- launchApp
+- runFlow: ../utils/onboarding.yaml
+- assertVisible: Sign In
+- stopApp
+- openLink: ${LINK}
+- assertVisible:
+    id: login-notice
+- runFlow: ../utils/submit-login.yaml
+- runFlow: ../utils/assert-post-opened.yaml
+- assertVisible:
+    id: post-params
+    text: '.*ref.*email.*'
+- assertVisible:
+    id: post-params
+    text: '.*utm.*a b.*'

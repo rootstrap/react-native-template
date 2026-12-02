@@ -104,6 +104,30 @@ const withEnvSuffix = (name) =>
   APP_ENV === 'production' ? name : `${name}.${APP_ENV}`;
 
 /**
+ * Split the comma-separated ASSOCIATED_DOMAIN value into a list of hosts.
+ * Empty entries and repeated hosts are ignored. An entry with a scheme, a path or a port throws,
+ * because the native config only accepts hosts such as `example.com` or `*.example.com`.
+ * @param {string | undefined} value
+ * @returns {string[]}
+ */
+const parseAssociatedDomains = (value) => {
+  const domains = (value ?? '')
+    .split(',')
+    .map((domain) => domain.trim())
+    .filter((domain) => domain !== '');
+
+  domains.forEach((domain) => {
+    if (/[/:?#\s]/.test(domain)) {
+      throw new Error(
+        `Invalid ASSOCIATED_DOMAIN entry "${domain}": use only the host, for example example.com or *.example.com`,
+      );
+    }
+  });
+
+  return [...new Set(domains)];
+};
+
+/**
  * 2nd part: Define your env variables schema
  * we use the `envField` helpers (see `env-fields.js`) to define our env variables schema
  *
@@ -145,6 +169,8 @@ const buildTimeEnvSchema = envSchema({
   EAS_PROJECT_ID: envField.string(),
   // ADD YOUR BUILD TIME ENV VARS HERE
   SECRET_KEY: envField.string(),
+  // Comma-separated domains that open the app through universal links (iOS) and app links (Android), e.g. example.com,www.example.com
+  ASSOCIATED_DOMAIN: envField.string({ optional: true }),
 });
 
 /**
@@ -153,7 +179,8 @@ const buildTimeEnvSchema = envSchema({
 const clientStaticValues = {
   APP_ENV,
   NAME,
-  SCHEME,
+  // Android matches URL schemes case-sensitively and browsers or mail apps may lowercase them, so register it in lowercase
+  SCHEME: withEnvSuffix(SCHEME).toLowerCase(),
   BUNDLE_ID: withEnvSuffix(BUNDLE_ID),
   PACKAGE: withEnvSuffix(PACKAGE),
   VERSION: packageJSON.version,
@@ -242,4 +269,5 @@ module.exports = {
   Env,
   ClientEnv,
   withEnvSuffix,
+  parseAssociatedDomains,
 };
