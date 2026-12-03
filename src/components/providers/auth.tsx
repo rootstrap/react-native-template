@@ -1,3 +1,4 @@
+import { isAxiosError } from 'axios';
 import dayjs from 'dayjs';
 import * as React from 'react';
 import {
@@ -148,19 +149,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     catch {
       setReady(true);
     }
-    const requestInterceptor = client.interceptors.response.use(
-      (config) => {
-        if (config.status === unauthorizedHttpStatusCode) {
+    const responseInterceptor = client.interceptors.response.use(
+      (response) => {
+        checkToken();
+        return response;
+      },
+      (error: unknown) => {
+        if (isAxiosError(error) && error.response?.status === unauthorizedHttpStatusCode) {
           logout();
         }
-        checkToken();
-        return config;
+        throw error;
       },
-      (error: unknown) => { throw error; },
     );
 
     return () => {
-      client.interceptors.request.eject(requestInterceptor);
+      client.interceptors.response.eject(responseInterceptor);
     };
   }, [checkToken]);
 
