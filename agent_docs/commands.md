@@ -44,6 +44,8 @@ Run these before opening a PR. The pre-commit hook runs `pnpm type-check` and `p
 | `pnpm lint:translations` | ESLint on `src/translations/` to catch missing or invalid i18n keys |
 | `pnpm check-all`         | Runs lint + type-check + lint:translations + test in sequence       |
 
+The pre-push hook runs Pushgate (`.pushgate.yml`), which repeats these checks and adds a local AI review. See "Pushing (Pushgate)" in `AGENTS.md` for the push command and how to handle its feedback.
+
 ---
 
 ## Build (EAS)
