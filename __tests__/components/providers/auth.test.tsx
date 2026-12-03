@@ -32,9 +32,16 @@ const mockResponseUse = client.interceptors.response.use as jest.Mock;
 const mockResponseEject = client.interceptors.response.eject as jest.Mock;
 const mockRequestEject = client.interceptors.request.eject as jest.Mock;
 
+function getProviderHandlers() {
+  const [onFulfilled, onRejected] = mockResponseUse.mock.calls.at(-1) as [
+    (response: AxiosResponse) => AxiosResponse,
+    (error: unknown) => never,
+  ];
+  return { onFulfilled, onRejected };
+}
+
 function getProviderRejectionHandler() {
-  const [, onRejected] = mockResponseUse.mock.calls.at(-1) as [unknown, (error: unknown) => never];
-  return onRejected;
+  return getProviderHandlers().onRejected;
 }
 
 function createAxiosError(status: number) {
@@ -182,6 +189,28 @@ describe('AuthProvider response interceptor', () => {
 
   afterEach(() => {
     clearTokens();
+  });
+
+  it('refreshes auth state from storage and returns successful responses', () => {
+    clearTokens();
+    const { result } = renderHook(() => useAuth(), { wrapper: AuthProvider });
+    expect(result.current.isAuthenticated).toBe(false);
+
+    storeTokens({
+      accessToken: mockedValidToken,
+      refreshToken: mockedRefreshToken,
+      userId: mockedUserId,
+      expiration: dayjs().add(1, 'hour').toISOString(),
+    });
+    const response = { status: 200 } as AxiosResponse;
+    let returned: AxiosResponse | undefined;
+    act(() => {
+      returned = getProviderHandlers().onFulfilled(response);
+    });
+
+    expect(returned).toBe(response);
+    expect(result.current.isAuthenticated).toBe(true);
+    expect(result.current.token).toBe(mockedValidToken);
   });
 
   it('logs out and rethrows on a 401 response', () => {
