@@ -30,6 +30,7 @@ export default antfu(
       'dist/*',
       'node_modules',
       '.claude/worktrees/',
+      '.claude/runs/',
       '__tests__/',
       'coverage',
       '.expo',
