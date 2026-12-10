@@ -31,9 +31,12 @@ async function ensureLabel({ github, context, name }) {
       name,
       ...AI_LABELS[name],
     });
-  } catch (error) {
+  }
+  catch (error) {
     // 422: the label already exists, which is the normal case.
-    if (error.status !== 422) throw error;
+    if (error.status !== 422) {
+      throw error;
+    }
   }
 }
 
