@@ -1,8 +1,14 @@
 // Layer 3 -> Layer 4 bridge: turn Copilot's review verdict into the `ai:*` PR label.
 //
-// .github/copilot-instructions.md asks Copilot to open its summary review with one overall label:
-// `ai:clean`, `ai:minor` or `ai:serious`. That is text in a review, not a label on the PR, and the
+// .github/copilot-instructions.md asks Copilot to start every review comment with one of `ai:clean`, `ai:minor` or
+// `ai:serious`. In practice the verdict is in the INLINE comments (`ai:serious The new identifiers...`): the summary
+// review Copilot posts opens with its own overview, not with a label. That is text, not a label on the PR, and the
 // gatekeeper (gatekeeper.js) only reads PR labels. This script copies the verdict onto the PR.
+//
+// The overall verdict is the worst one among the inline comments of the latest Copilot review (serious, then minor)
+// and the label its summary opens with, if any, as the instructions say, and only when every inline comment carries
+// a label. A review with no verdict at all (no comments, or an error such as an exhausted quota) gives none: a clean
+// review with no comments is not guessed to be clean.
 //
 // It runs as a step of the layer4-gatekeeper workflow, right before the gatekeeper script, on
 // `pull_request_review` events. It has to live in that same job: labels added with GITHUB_TOKEN do
@@ -30,6 +36,26 @@ const AI_LABELS = {
 function parseVerdict(body) {
   const match = /^[\s>#*_]*`?ai:(clean|minor|serious)(?=[\s`*_.:,]|$)/i.exec(body || '');
   return match ? `ai:${match[1].toLowerCase()}` : null;
+}
+
+const SEVERITY = ['ai:clean', 'ai:minor', 'ai:serious'];
+
+// The overall verdict of a review: the worst verdict among its inline comments and the label its summary opens with
+// (when it has one). A comment with no label of its own makes the whole review no verdict: it may be the serious one,
+// and `ai:clean` can drop the approvals to zero, so a partly labeled review is never read as the lower verdict.
+function overallVerdict(summary, comments) {
+  const verdicts = comments.map(comment => parseVerdict(comment.body));
+  if (verdicts.includes(null)) {
+    return null;
+  }
+  const summaryVerdict = parseVerdict(summary);
+  if (summaryVerdict) {
+    verdicts.push(summaryVerdict);
+  }
+  if (verdicts.length === 0) {
+    return null;
+  }
+  return verdicts.reduce((worst, verdict) => (SEVERITY.indexOf(verdict) > SEVERITY.indexOf(worst) ? verdict : worst));
 }
 
 function isCopilotReview(review) {
@@ -92,7 +118,18 @@ module.exports = async ({ github, context, core }) => {
   const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: prNumber });
   const head = pr.head.sha;
   const stale = latest.commit_id !== head;
-  const verdict = stale ? null : parseVerdict(latest.body);
+  let verdict = null;
+  if (!stale) {
+    // The comments of THIS review: whoever wrote them, they are part of the review the Copilot bot submitted.
+    const comments = await github.paginate(github.rest.pulls.listCommentsForReview, {
+      owner,
+      repo,
+      pull_number: prNumber,
+      review_id: latest.id,
+      per_page: 100,
+    });
+    verdict = overallVerdict(latest.body, comments);
+  }
 
   const { data: current } = await github.rest.issues.listLabelsOnIssue({ owner, repo, issue_number: prNumber });
 
@@ -118,4 +155,5 @@ module.exports = async ({ github, context, core }) => {
 };
 
 module.exports.parseVerdict = parseVerdict;
+module.exports.overallVerdict = overallVerdict;
 module.exports.COPILOT_LOGIN = COPILOT_LOGIN;

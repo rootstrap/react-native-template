@@ -7,7 +7,7 @@ const aiLabel = jest.requireActual<any>('../../.github/scripts/ai-label.js');
 
 const COPILOT = { login: 'copilot-pull-request-reviewer[bot]', type: 'Bot' };
 
-type Review = { user: { login: string; type: string } | null; body: string; commit_id?: string };
+type Review = { id?: number; user: { login: string; type: string } | null; body: string; commit_id?: string; comments?: string[] };
 
 const HEAD = 'abc123';
 
@@ -17,11 +17,20 @@ function setup(
   { createStatus = 0, removeStatus = 0, addStatus = 0, noPullRequest = false, liveHead = HEAD } = {},
 ) {
   const calls: string[][] = [];
+  const commentCalls: number[] = [];
+  const withIds = reviews.map((review, index) => ({ id: index + 1, commit_id: HEAD, ...review }));
   const fail = (status: number) => Object.assign(new Error(`HTTP ${status}`), { status });
   const github = {
-    paginate: async () => reviews.map(review => ({ commit_id: HEAD, ...review })),
+    paginate: async (fn: unknown, params: { review_id?: number }) => {
+      if (fn === github.rest.pulls.listCommentsForReview) {
+        commentCalls.push(params.review_id as number);
+        const comments = withIds.find(review => review.id === params.review_id)?.comments ?? [];
+        return comments.map(body => ({ user: { login: 'Copilot', type: 'Bot' }, body }));
+      }
+      return withIds;
+    },
     rest: {
-      pulls: { listReviews: jest.fn(), get: async () => ({ data: { head: { sha: liveHead } } }) },
+      pulls: { listReviews: jest.fn(), listCommentsForReview: jest.fn(), get: async () => ({ data: { head: { sha: liveHead } } }) },
       issues: {
         listLabelsOnIssue: async () => ({ data: labels.map(name => ({ name })) }),
         createLabel: async ({ name }: { name: string }) => {
@@ -50,7 +59,7 @@ function setup(
     payload: noPullRequest ? {} : { pull_request: { number: 5, head: { sha: HEAD } } }, // the event's head: may be old
   };
   const core = { info: jest.fn(), warning: jest.fn() };
-  return { calls, core, run: () => aiLabel({ github, context, core }) };
+  return { calls, commentCalls, core, run: () => aiLabel({ github, context, core }) };
 }
 
 describe('parseVerdict', () => {
@@ -80,6 +89,91 @@ describe('parseVerdict', () => {
     expect(aiLabel.parseVerdict('')).toBeNull();
     expect(aiLabel.parseVerdict(null)).toBeNull();
     expect(aiLabel.parseVerdict('ai:critical')).toBeNull();
+  });
+});
+
+describe('overallVerdict', () => {
+  const comment = (body: string) => ({ body });
+
+  it('is the worst verdict among the inline comments', () => {
+    expect(aiLabel.overallVerdict('overview', [comment('ai:minor naming'), comment('ai:serious crash')])).toBe('ai:serious');
+    expect(aiLabel.overallVerdict('overview', [comment('ai:minor a'), comment('ai:minor b')])).toBe('ai:minor');
+    expect(aiLabel.overallVerdict('overview', [comment('ai:clean ok'), comment('ai:minor a')])).toBe('ai:minor');
+  });
+
+  it('uses the verdict the summary opens with when there are no comments', () => {
+    expect(aiLabel.overallVerdict('ai:clean\nall good', [])).toBe('ai:clean');
+    expect(aiLabel.overallVerdict('ai:serious\nbug', [])).toBe('ai:serious');
+  });
+
+  it('takes the worse of the summary and the comments, never the lower one', () => {
+    expect(aiLabel.overallVerdict('ai:serious\nbug', [comment('ai:clean a'), comment('ai:minor b')])).toBe('ai:serious');
+    expect(aiLabel.overallVerdict('ai:clean\nfine', [comment('ai:minor a')])).toBe('ai:minor');
+    expect(aiLabel.overallVerdict('### Overview', [comment('ai:minor a')])).toBe('ai:minor');
+  });
+
+  it('is none when any comment has no label, whatever the others say', () => {
+    expect(aiLabel.overallVerdict('overview', [comment('ai:clean fine'), comment('this one may be serious')])).toBeNull();
+    expect(aiLabel.overallVerdict('ai:clean\nall good', [comment('ai:minor a'), comment('no label')])).toBeNull();
+  });
+
+  it('is none when nothing states a verdict', () => {
+    expect(aiLabel.overallVerdict('### Changes recommended', [])).toBeNull();
+    expect(aiLabel.overallVerdict('### Changes recommended', [comment('no label here')])).toBeNull();
+  });
+});
+
+describe('ai-label with Copilot\'s real review shape', () => {
+  const OVERVIEW = '<!-- ccr-overview-v2 -->\n\n### 🟡 Changes recommended\n\n2 open issues';
+  const QUOTA = 'Copilot was unable to review this pull request because the user who requested the review has insufficient remaining quota.';
+
+  it('labels from the inline comments when the summary has no verdict', async () => {
+    const t = setup([{ user: COPILOT, body: OVERVIEW, comments: ['ai:minor docs mismatch', 'ai:serious wrong app id'] }], ['risk:low']);
+    await t.run();
+    expect(t.calls).toEqual([['create', 'ai:serious'], ['add', 'ai:serious']]);
+  });
+
+  it('replaces an older label with the worst of the new comments', async () => {
+    const t = setup([{ user: COPILOT, body: OVERVIEW, comments: ['ai:minor style'] }], ['ai:serious']);
+    await t.run();
+    expect(t.calls).toEqual([['create', 'ai:minor'], ['add', 'ai:minor'], ['remove', 'ai:serious']]);
+  });
+
+  it('gives no verdict to a review with no comments (nothing is guessed clean)', async () => {
+    const t = setup([{ user: COPILOT, body: OVERVIEW }], ['ai:clean']);
+    await t.run();
+    expect(t.calls).toEqual([['remove', 'ai:clean']]);
+  });
+
+  it('gives no verdict to the quota error review', async () => {
+    const t = setup([{ user: COPILOT, body: QUOTA }], ['ai:minor']);
+    await t.run();
+    expect(t.calls).toEqual([['remove', 'ai:minor']]);
+  });
+
+  it('does not even read the comments of a review of an older commit', async () => {
+    const t = setup([{ id: 77, user: COPILOT, body: OVERVIEW, commit_id: 'old999', comments: ['ai:clean fine'] }], ['ai:clean']);
+    await t.run();
+    expect(t.calls).toEqual([['remove', 'ai:clean']]);
+    expect(t.commentCalls).toEqual([]);
+  });
+
+  it('reads the comments of the latest review by its id', async () => {
+    const t = setup(
+      [{ id: 10, user: COPILOT, body: OVERVIEW, comments: ['ai:serious old'] }, { id: 20, user: COPILOT, body: OVERVIEW, comments: ['ai:minor new'] }],
+      [],
+    );
+    await t.run();
+    expect(t.commentCalls).toEqual([20]);
+  });
+
+  it('uses the comments of the latest review only', async () => {
+    const t = setup(
+      [{ user: COPILOT, body: OVERVIEW, comments: ['ai:serious old'] }, { user: COPILOT, body: OVERVIEW, comments: ['ai:minor new'] }],
+      [],
+    );
+    await t.run();
+    expect(t.calls).toEqual([['create', 'ai:minor'], ['add', 'ai:minor']]);
   });
 });
 
