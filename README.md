@@ -155,6 +155,8 @@ Decision rules implemented in `.github/scripts/gatekeeper.js`:
 - Otherwise status is `success` only when current approvals >= required approvals; else `pending`.
 - Approval count uses the latest review state per reviewer, and counts only `APPROVED`.
 
+The `ai:*` label comes from Copilot's review: `.github/copilot-instructions.md` makes it open its summary with `ai:clean`, `ai:minor` or `ai:serious`, and the gatekeeper workflow runs `.github/scripts/ai-label.js` first, which copies that verdict onto the PR as a label (replacing a previous one). Copilot must be asked to review (add `Copilot` as a reviewer, or enable automatic Copilot code review in the repository ruleset). A review without a verdict adds no label and the check stays `pending`. The `risk:*` label is applied by the PR author.
+
 Workflow file: `.github/workflows/layer4-gatekeeper.disabled.yml` (rename/enable it in your repo if you want this check active).
 
 <!-- add a gif image here  -->
