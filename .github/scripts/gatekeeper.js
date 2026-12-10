@@ -121,7 +121,12 @@ module.exports = async ({ github, context, core }) => {
   const approvalCount = await countApprovals({ github, context, prNumber });
   core.info(`Approvals: ${approvalCount}`);
 
-  const { state, description } = computeStatus({ requiredApprovals, statusDescription, riskKey, aiKey, approvalCount });
+  // The ai-label step (ai-label.js) failed: the labels may be out of date (an old `ai:clean` it could not remove), so
+  // nothing computed from them can be trusted. Stay pending; re-running the workflow retries the labeling.
+  const labelingFailed = process.env.AI_LABEL_OUTCOME === 'failure';
+  const { state, description } = labelingFailed
+    ? { state: 'pending', description: 'The ai:* label could not be updated from the latest Copilot review; re-run this check.' }
+    : computeStatus({ requiredApprovals, statusDescription, riskKey, aiKey, approvalCount });
   core.info(`Setting status: ${state} — ${description}`);
 
   // The context name MUST match the required status check name in branch protection.

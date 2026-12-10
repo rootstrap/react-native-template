@@ -8,8 +8,15 @@
 // `pull_request_review` events. It has to live in that same job: labels added with GITHUB_TOKEN do
 // not trigger other workflows, so a separate labeling workflow would never wake the gatekeeper up.
 //
-// Only one `ai:*` label is kept on a PR: a newer Copilot review replaces the previous verdict.
-// A review with no verdict (no `ai:*` label in its text) changes nothing, and the gatekeeper stays pending.
+// The label is derived from the PR's reviews, not from the event that triggered the run: the verdict
+// of the LATEST Copilot review wins. Two runs for two quick reviews therefore converge on the same
+// label, and nothing here depends on the order they finish in.
+//
+// The label sets how many approvals the gatekeeper asks for (`ai:clean` can lower it to zero), so only
+// Copilot's own bot account is trusted: an exact login and account type, never a substring match.
+
+// The reviewer account GitHub Copilot code review uses. Keep it in step with the `if:` of the workflow step.
+const COPILOT_LOGIN = 'copilot-pull-request-reviewer[bot]';
 
 const AI_LABELS = {
   'ai:clean': { color: 'cccccc', description: 'Copilot review: no significant issues found' },
@@ -17,10 +24,16 @@ const AI_LABELS = {
   'ai:serious': { color: 'd93f0b', description: 'Copilot review: at least one serious issue' },
 };
 
-// The verdict is the FIRST `ai:*` label in the review summary (the instructions put it at the start).
+// The verdict is the label the review summary OPENS with (leading markdown such as `**`, `#` or one backtick is
+// allowed, never a code fence), and it must end there: `ai:clean-ish` is not `ai:clean`. A label quoted or discussed
+// further down the text is not a verdict.
 function parseVerdict(body) {
-  const match = /\bai:(clean|minor|serious)\b/i.exec(body || '');
+  const match = /^[\s>#*_]*`?ai:(clean|minor|serious)(?=[\s`*_.:,]|$)/i.exec(body || '');
   return match ? `ai:${match[1].toLowerCase()}` : null;
+}
+
+function isCopilotReview(review) {
+  return Boolean(review.user) && review.user.type === 'Bot' && review.user.login === COPILOT_LOGIN;
 }
 
 async function ensureLabel({ github, context, name }) {
@@ -40,35 +53,69 @@ async function ensureLabel({ github, context, name }) {
   }
 }
 
-module.exports = async ({ github, context, core }) => {
-  const review = context.payload.review;
-  const prNumber = context.payload.pull_request && context.payload.pull_request.number;
-  if (!review || !prNumber) {
-    core.info('Not a pull request review, nothing to label.');
-    return;
+// Remove every `ai:*` label except `keep`. A 404 means another run removed it already.
+async function removeStale({ github, context, prNumber, labels, keep }) {
+  const { owner, repo } = context.repo;
+  for (const { name } of labels) {
+    if (name.startsWith('ai:') && name !== keep) {
+      try {
+        await github.rest.issues.removeLabel({ owner, repo, issue_number: prNumber, name });
+      }
+      catch (error) {
+        if (error.status !== 404) {
+          throw error;
+        }
+      }
+    }
   }
+}
 
-  const verdict = parseVerdict(review.body);
-  if (!verdict) {
-    core.warning(`Review by ${review.user.login} has no ai:clean / ai:minor / ai:serious verdict; no label applied.`);
+module.exports = async ({ github, context, core }) => {
+  const prNumber = context.payload.pull_request && context.payload.pull_request.number;
+  if (!prNumber) {
+    core.info('Not a pull request event, nothing to label.');
     return;
   }
 
   const { owner, repo } = context.repo;
-  const { data: current } = await github.rest.issues.listLabelsOnIssue({ owner, repo, issue_number: prNumber });
-
-  for (const { name } of current) {
-    if (name.startsWith('ai:') && name !== verdict) {
-      await github.rest.issues.removeLabel({ owner, repo, issue_number: prNumber, name });
-    }
+  const reviews = await github.paginate(github.rest.pulls.listReviews, { owner, repo, pull_number: prNumber, per_page: 100 });
+  const copilotReviews = reviews.filter(isCopilotReview);
+  if (copilotReviews.length === 0) {
+    core.info(`PR #${prNumber}: no review by ${COPILOT_LOGIN}, nothing to label.`);
+    return;
   }
 
+  // Reviews come in chronological order: the last one is the current verdict. A verdict only counts for the code it
+  // reviewed: a review of an older commit than the PR's head says nothing about what was pushed after it.
+  const latest = copilotReviews.at(-1);
+  // The head as it is NOW, not as the event saw it: a push may have landed while this run was queued.
+  const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: prNumber });
+  const head = pr.head.sha;
+  const stale = latest.commit_id !== head;
+  const verdict = stale ? null : parseVerdict(latest.body);
+
+  const { data: current } = await github.rest.issues.listLabelsOnIssue({ owner, repo, issue_number: prNumber });
+
+  // No verdict for the current code (a review with inline comments only, or one of an older commit) must not leave an
+  // older verdict standing: an old `ai:clean` would keep the approvals at zero for code that review never judged.
+  // Fail closed: drop the `ai:*` labels, so the gatekeeper goes back to pending until a review states its verdict.
+  // That includes a label applied by hand: a person re-applies it after the review they are overriding.
+  if (!verdict) {
+    core.warning(`PR #${prNumber}: no ai:clean / ai:minor / ai:serious verdict from Copilot for ${head} (${stale ? 'its latest review is of an older commit' : 'its latest review states none'}); ai:* labels removed.`);
+    await removeStale({ github, context, prNumber, labels: current, keep: null });
+    return;
+  }
+
+  // Add the new label first: if anything fails after that, the PR is never left with no verdict.
   if (!current.some(label => label.name === verdict)) {
     await ensureLabel({ github, context, name: verdict });
     await github.rest.issues.addLabels({ owner, repo, issue_number: prNumber, labels: [verdict] });
   }
 
-  core.info(`PR #${prNumber}: ${verdict} (from the review by ${review.user.login}).`);
+  await removeStale({ github, context, prNumber, labels: current, keep: verdict });
+
+  core.info(`PR #${prNumber}: ${verdict} (from the latest review by ${COPILOT_LOGIN}).`);
 };
 
 module.exports.parseVerdict = parseVerdict;
+module.exports.COPILOT_LOGIN = COPILOT_LOGIN;
