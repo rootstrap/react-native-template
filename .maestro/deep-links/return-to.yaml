@@ -1,6 +1,8 @@
 appId: ${APP_ID}
 env:
   LINK: ${SCHEME}://feed/42?ref=email&utm=a%20b
+tags:
+  - needs-backend
 ---
 # A prompt left by a previous run would cover the app
 - runFlow: ../utils/dismiss-password-prompt.yaml

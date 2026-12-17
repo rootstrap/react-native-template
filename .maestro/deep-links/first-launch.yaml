@@ -1,6 +1,8 @@
 appId: ${APP_ID}
 env:
   LINK: ${SCHEME}://feed/42?ref=email&utm=a%20b
+tags:
+  - needs-backend
 ---
 # A link opened on a fresh install goes through onboarding and sign-in before it opens
 # A password manager prompt left by a previous run would cover the app
