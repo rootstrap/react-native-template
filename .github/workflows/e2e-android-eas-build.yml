@@ -110,6 +110,7 @@ jobs:
           script: echo "Generated AVD snapshot for caching."
 
       # Flows tagged needs-backend log in, and CI has no API or test account to log in with.
+      # The screen is recorded while Maestro runs and uploaded below as the e2e-test-recording artifact.
       - name: Run tests with Maestro
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -123,7 +124,7 @@ jobs:
           profile: Nexus 6
           script: |
             adb install "${{ github.workspace }}/app-release.apk"
-            $HOME/.maestro/bin/maestro test .maestro/ --env=APP_ID="$APP_ID" --exclude-tags=needs-backend --format junit
+            bash .github/scripts/record-android-screen.sh "${{ github.workspace }}/e2e-recording" $HOME/.maestro/bin/maestro test .maestro/ --env=APP_ID="$APP_ID" --exclude-tags=needs-backend --format junit
 
       - name: Upload artifacts
         if: always()
@@ -132,7 +133,16 @@ jobs:
           name: e2e-test-logs
           path: ~/.maestro/tests/**/*
 
+      - name: Upload test recording
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-test-recording
+          path: ${{ github.workspace }}/e2e-recording/
+          if-no-files-found: warn
+
       - name: Store tests result
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: e2e_android_report

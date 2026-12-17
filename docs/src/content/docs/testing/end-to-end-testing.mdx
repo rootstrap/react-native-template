@@ -70,3 +70,5 @@ The starter comes with a bunch of GitHub actions that will help you run the test
 - `e2e-android-eas-build.yml` - Accepts a EAS APK URL and runs the tests. This action is triggered manually from the actions tab in GitHub.
 
 Both workflows skip the flows tagged `needs-backend`. To run them on CI, build the app with a reachable `API_URL`, pass the test account and the app scheme to Maestro (`EMAIL`, `PASSWORD` and `SCHEME`), and remove `--exclude-tags=needs-backend` from the workflow.
+
+Both workflows also record the emulator screen while Maestro runs, even when a test fails. Download the `e2e-test-recording` artifact from the workflow run summary to watch it: the video is split into files of up to 170 seconds (`e2e-recording-001.mp4`, `e2e-recording-002.mp4`, ...). The Maestro logs and screenshots are in the `e2e-test-logs` artifact.
