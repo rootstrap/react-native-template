@@ -1,8 +1,6 @@
 appId: ${APP_ID}
-env:
-  Name: User
-  EMAIL: user@test.com
-  PASSWORD: password
+tags:
+  - needs-backend
 ---
 - launchApp
 - runFlow: ../utils/onboarding-and-login.yaml

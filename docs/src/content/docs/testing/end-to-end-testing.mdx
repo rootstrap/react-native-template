@@ -40,8 +40,10 @@ Read more about how to write end-to-end test with Maestro [here](https://maestro
 To run the tests, execute the following command:
 
 ```bash
-pnpm e2e-test
+pnpm e2e-test -e EMAIL=<email> -e PASSWORD=<password>
 ```
+
+Flows tagged `needs-backend` log in, so they need a build with a working `API_URL` and an existing account, passed as `EMAIL` and `PASSWORD`. To run only the flows that don't log in, use `pnpm e2e-test --exclude-tags=needs-backend`.
 
 This will run the tests on the local emulator and here is a recording of the test from maestro dashboard:
 
@@ -66,3 +68,5 @@ The starter comes with a bunch of GitHub actions that will help you run the test
   This action will generate a staging build for the app, set up the emulator, and run the tests using Maestro.
 
 - `e2e-android-eas-build.yml` - Accepts a EAS APK URL and runs the tests. This action is triggered manually from the actions tab in GitHub.
+
+Both workflows skip the flows tagged `needs-backend`. To run them on CI, build the app with a reachable `API_URL`, pass the test account and the app scheme to Maestro (`EMAIL`, `PASSWORD` and `SCHEME`), and remove `--exclude-tags=needs-backend` from the workflow.

@@ -107,6 +107,7 @@ jobs:
           profile: Nexus 6
           script: echo "Generated AVD snapshot for caching."
 
+      # Flows tagged needs-backend log in, and CI has no API or test account to log in with.
       - name: Run tests with Maestro
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -120,7 +121,7 @@ jobs:
           profile: Nexus 6
           script: |
             adb install "${{ github.workspace }}/app-release.apk"
-            $HOME/.maestro/bin/maestro test .maestro/ --env=APP_ID="$APP_ID" --format junit
+            $HOME/.maestro/bin/maestro test .maestro/ --env=APP_ID="$APP_ID" --exclude-tags=needs-backend --format junit
 
       - name: Upload artifacts
         if: always()

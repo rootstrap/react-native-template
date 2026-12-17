@@ -1,8 +1,6 @@
 appId: ${APP_ID}
 env:
-  Name: User
   EMAIL: user@test.com
-  PASSWORD: password
 ---
 - launchApp
 - runFlow:
@@ -17,19 +15,9 @@ env:
 - assertVisible: Email is required
 - assertVisible: Password is required
 - tapOn:
-    id: name
-- inputText: ${Name}
-- runFlow: ../utils/hide-keyboard.yaml
-- tapOn:
     id: email-input
 - inputText: email
 - assertVisible: Invalid email format
+- eraseText
 - inputText: ${EMAIL}
-- runFlow: ../utils/hide-keyboard.yaml
-- tapOn:
-    id: password-input
-- inputText: ${PASSWORD}
-- runFlow: ../utils/hide-keyboard.yaml
-- tapOn:
-    id: login-button
-- assertVisible: Feed
+- assertNotVisible: Invalid email format
