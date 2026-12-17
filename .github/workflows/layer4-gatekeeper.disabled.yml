@@ -10,6 +10,7 @@ on:
 
 permissions:
   checks: write
+  issues: write # apply the ai:* label (labels on a PR go through the issues API)
   pull-requests: read
   contents: read
   statuses: write
@@ -21,8 +22,35 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Copilot writes its verdict (ai:clean / ai:minor / ai:serious) as text in its review; this copies it onto
+      # the PR as a label. It must run in this job, before the gatekeeper: labels added with GITHUB_TOKEN do not
+      # trigger other workflows, so the gatekeeper has to read them in the same run.
+      - name: Apply ai label from Copilot review
+        id: ai-label
+        # Copilot's own bot account on its review (exact login and type, never a substring: the label can lower the
+        # approvals the gatekeeper asks for), or a push, which makes an earlier verdict stale. Only for PRs from this
+        # repository (a fork's token is read-only). A failure here does not stop the gatekeeper step, but the step
+        # below hands it the outcome, and the gatekeeper stays pending when the labels may be out of date.
+        if: >-
+          github.event.pull_request.head.repo.full_name == github.repository
+          && (
+          (github.event_name == 'pull_request_review'
+          && github.event.review.user.type == 'Bot'
+          && github.event.review.user.login == 'copilot-pull-request-reviewer[bot]')
+          || (github.event_name == 'pull_request' && github.event.action == 'synchronize')
+          )
+        continue-on-error: true
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const script = require('.github/scripts/ai-label.js')
+            await script({ github, context, core })
+
       - name: Run gatekeeper
         uses: actions/github-script@v7
+        env:
+          AI_LABEL_OUTCOME: ${{ steps.ai-label.outcome }} # success | failure | skipped
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
