@@ -1,9 +1,11 @@
 flows:
   - auth/*
   - app/*
+  - deep-links/*
 
 excludeTags:
   - util
+  - universal-link # needs a verified host, run with `maestro test --include-tags=universal-link -e UL_HOST=<host>`
 
 executionOrder:
   continueOnFailure: false # default is true

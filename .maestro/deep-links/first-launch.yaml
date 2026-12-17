@@ -1,0 +1,21 @@
+appId: ${APP_ID}
+env:
+  LINK: ${SCHEME}://feed/42?ref=email&utm=a%20b
+---
+# A link opened on a fresh install goes through onboarding and sign-in before it opens
+# A password manager prompt left by a previous run would cover the app
+- runFlow: ../utils/dismiss-password-prompt.yaml
+- clearState
+- openLink: ${LINK}
+- assertVisible: React Native Template
+- tapOn: Let's Get Started
+- assertVisible:
+    id: login-notice
+- runFlow: ../utils/submit-login.yaml
+- runFlow: ../utils/assert-post-opened.yaml
+- assertVisible:
+    id: post-params
+    text: '.*ref.*email.*'
+- assertVisible:
+    id: post-params
+    text: '.*utm.*a b.*'

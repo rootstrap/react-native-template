@@ -1,12 +1,20 @@
-import { Stack } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 
-import { FocusAwareStatusBar, View } from '@/components/ui';
+import { FocusAwareStatusBar, ScrollView, Text } from '@/components/ui';
 
 export default function Post() {
+  const { id, ...params } = useLocalSearchParams<Record<string, string | Array<string>>>();
+
   return (
-    <View className="flex-1 p-3 ">
+    <ScrollView
+      className="flex-1"
+      contentContainerClassName="p-3"
+      contentInsetAdjustmentBehavior="automatic"
+    >
       <Stack.Screen options={{ title: 'Post', headerBackTitle: 'Feed' }} />
       <FocusAwareStatusBar />
-    </View>
+      <Text testID="post-id">{`id: ${String(id)}`}</Text>
+      <Text testID="post-params">{`params: ${JSON.stringify(params)}`}</Text>
+    </ScrollView>
   );
 }
