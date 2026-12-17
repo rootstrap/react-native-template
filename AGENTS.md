@@ -64,6 +64,19 @@ Never add a new provider outside `APIProvider` if it requires API access, or out
 
 ---
 
+## Pushing (Pushgate)
+
+The pre-push hook (`.husky/pre-push`) runs [Pushgate](https://github.com/rootstrap/ai-pushgate) with the rules in `.pushgate.yml`. Agents handle it without a human at the keyboard:
+
+- **Push command**: `git -c pushgate.review-target=origin/<target_branch> push ...`, where `<target_branch>` is `review.target_branch` in `.pushgate.yml` (`master` in this repo). The override skips the review-target prompt Pushgate shows when the branch is already on the remote or the target moved. If the branch is stacked on another unmerged branch, use `origin/<parent_branch>` instead so the review and the line counts only cover your commits.
+- **Clean run**: when no check, policy or AI review reports a warning or finding, the push goes through with no confirmation. Pushgate only asks `Continue with push? [y/N]` when there are warnings; with no interactive terminal it cannot ask, so it rejects the push instead. If your shell does have a terminal (Pushgate also tries `/dev/tty`), the prompt waits for an answer: do not answer `y` yourself — treat it as review feedback. Warnings from the checks and policies stop the push before the AI review runs.
+- **Blocking failures** (type-check, lint, lint-translations, tests, forbidden paths, `ai.max_changed_lines`): fix them and push again. `ai.max_changed_lines` and the `diff_size` warning share the same limit (700), so an oversized diff usually shows up first as the `diff_size` warning. These do not count as review rounds.
+- **Review feedback** (AI review findings, or warnings such as the `diff_size` policy): read every item, apply the fixes (add or update tests where relevant), run the checks from `agent_docs/commands.md`, commit and push again. Allow at most **3 rounds**. If feedback remains after the third round — or a warning can't be fixed in code (for example the provider failed, the diff must stay large, or a finding asks for tests the push already contains, which the AI review cannot see) — stop and hand over to the human with a summary of the remaining items.
+- **Never bypass the hook on your own**: no `--no-verify`, no `pushgate.skip-ai-check` / `pushgate.skip-all-checks`, no env vars that disable it, unless the human explicitly asks for it.
+- **Test files** (`.ts`/`.tsx` under `__tests__/`, `*.test.ts(x)`, `*.spec.ts(x)`, `.yaml`/`.yml` under `.maestro/`) are in `ignore_paths`, so they don't count toward the changed-line limits and skip the AI review and the per-file eslint tool. The `run: always` tools still type-check and run the Jest tests, but `pnpm lint` skips `__tests__/` (ignored in `eslint.config.mjs`) and no pre-push tool runs the Maestro flows (`pnpm e2e-test`). The patterns match test sources by extension, so a `.env`, `*.pem` or `secrets/` file placed in those folders is still blocked by `forbidden_paths`.
+
+---
+
 ## Table of contents
 
 | File                         | Description                                                                      |
@@ -72,5 +85,6 @@ Never add a new provider outside `APIProvider` if it requires API access, or out
 | `agent_docs/architecture.md` | Layer diagram, folder structure, routing conventions, dual auth system explained |
 | `agent_docs/conventions.md`  | API hook patterns, styling, forms, i18n, anti-patterns                           |
 | `agent_docs/commands.md`     | All pnpm commands for dev, test, lint, build, and setup                          |
+| `.pushgate.yml`              | Pre-push checks and AI review config — see "Pushing (Pushgate)" above            |
 
 ## Imported Claude Cowork project instructions
