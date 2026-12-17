@@ -2,6 +2,8 @@ appId: ${APP_ID}
 tags:
   - needs-backend
 ---
+# The Add Post screen (src/app/feed/add-post.tsx) only renders its header for now: it has no form, so this flow
+# checks the navigation to it. Add the form input, validation and success steps back once the screen has a form.
 - launchApp
 - runFlow: ../utils/onboarding-and-login.yaml
 - assertVisible: Feed
