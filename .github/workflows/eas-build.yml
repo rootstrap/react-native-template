@@ -52,7 +52,7 @@ jobs:
     steps:
       - name: Checkout
         if: inputs.new-version
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - name: Install Node.js
@@ -62,9 +62,15 @@ jobs:
           node-version-file: '.nvmrc'
       - name: Validate new version
         if: inputs.new-version
+        env:
+          NEW_VERSION: ${{ inputs.new-version }}
         run: |
+          if ! [[ "$NEW_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "❌ New version must look like 1.2.3"
+            exit 1
+          fi
+
           CURRENT_VERSION=$(node -p "require('./package.json').version")
-          NEW_VERSION="${{ inputs.new-version }}"
       
           echo "Current version: $CURRENT_VERSION"
           echo "New version: $NEW_VERSION"
@@ -82,16 +88,16 @@ jobs:
     steps:
       - name: Set environment variable
         run: |
-          if [[ "${{ github.ref_name }}" == "main" ]]; then
+          if [[ "$GITHUB_REF_NAME" == "main" ]]; then
             echo "ENV=production" >> $GITHUB_ENV
-          elif [[ "${{ github.ref_name }}" == "staging" ]]; then
+          elif [[ "$GITHUB_REF_NAME" == "staging" ]]; then
             echo "ENV=staging" >> $GITHUB_ENV
-          elif [[ "${{ github.ref_name }}" == "qa" ]]; then
+          elif [[ "$GITHUB_REF_NAME" == "qa" ]]; then
             echo "ENV=qa" >> $GITHUB_ENV
-          elif [[ "${{ github.ref_name }}" == "development" ]]; then
+          elif [[ "$GITHUB_REF_NAME" == "development" ]]; then
             echo "ENV=development" >> $GITHUB_ENV
           else
-            echo "Invalid branch: ${{ github.ref_name }}. You can only build for main, staging, qa or development branches."
+            echo "Invalid branch: $GITHUB_REF_NAME. You can only build for main, staging, qa or development branches."
             exit 1
           fi
       - name: Check if all required secrets exist
@@ -106,7 +112,7 @@ jobs:
           fi
 
       - name: 📦 Setup Expo and EAS
-        uses: expo/expo-github-action@v8
+        uses: expo/expo-github-action@c7b66a9c327a43a8fa7c0158e7f30d6040d2481e # 8.2.1
         with:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
@@ -117,44 +123,46 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.NEW_VERSION_NUMBER_PAT }}
 
-      - name: 📦 Setup Node + YARN + install deps
-        uses: ./.github/actions/setup-node-yarn-install
+      - name: 📦 Setup Node + PNPM + install deps
+        uses: ./.github/actions/setup-node-pnpm-install
 
       - name: Create environment file
         run: echo "${{ secrets.ENVIRONMENT_FILE }}" > .env.${{ env.ENV }}
 
       - name: Update version in package.json
         if: inputs.new-version
+        env:
+          NEW_VERSION: ${{ inputs.new-version }}
         run: |
           CURRENT_VERSION=$(node -p "require('./package.json').version")
-          if [ "$CURRENT_VERSION" == "${{inputs.new-version}}" ]; then
-            echo "Current version is already ${{ inputs.new-version }}, no need to update"
+          if [ "$CURRENT_VERSION" == "$NEW_VERSION" ]; then
+            echo "Current version is already $NEW_VERSION, no need to update"
             exit 0
           fi
 
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          yarn version ${{ inputs.new-version }} -m "chore: set app version to ${{ inputs.new-version }}"
+          pnpm version "$NEW_VERSION" --no-git-checks -m "chore: set app version to $NEW_VERSION"
 
       - name: Setup latest version of Xcode
-        uses: maxim-lobanov/setup-xcode@v1
+        uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
         if: inputs.platform == 'ios'
         with:
           xcode-version: latest
 
       - name: Set Up JDK
-        uses: actions/setup-java@v3
+        uses: actions/setup-java@v4
         if: inputs.platform == 'android'
         with:
           distribution: 'zulu' # See 'Supported distributions' for available options
           java-version: '17'
 
       - name: ⚙️ Run Prebuild
-        run: yarn prebuild:${{ env.ENV }}
+        run: pnpm prebuild:${{ env.ENV }}
 
       - name: 📱 Run Build for ${{ inputs.platform }}
         run: |
-          yarn build:${{ env.ENV }}:${{ inputs.platform }} --non-interactive --no-wait --message "Build ${{ env.ENV }} for ${{ inputs.platform }}" --local
+          pnpm build:${{ env.ENV }}:${{ inputs.platform }} --non-interactive --no-wait --message "Build ${{ env.ENV }} for ${{ inputs.platform }}" --local
           if [ "${{ inputs.platform }}" = "android" ]; then
             ls -1 ./*.aab > path.txt
           elif [ "${{ inputs.platform }}" = "ios" ]; then
@@ -172,7 +180,7 @@ jobs:
 
       - name: 📱 Submit ${{ inputs.platform }} app to the store
         if: inputs.auto-submit
-        run: yarn submit:${{ env.ENV }}:mobile --platform=${{ inputs.platform }} --path=$(cat path.txt) --no-wait --non-interactive
+        run: pnpm submit:${{ env.ENV }}:mobile --platform=${{ inputs.platform }} --path=$(cat path.txt) --no-wait --non-interactive
 
       - name: 📦 Push changes to repository
         if: inputs.new-version

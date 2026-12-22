@@ -12,6 +12,7 @@ import {
   type FocusEvent,
   Pressable,
   type StyleProp,
+  type TextInputInstance as InputRef,
   type TextInputProps,
   type TextStyle,
 } from 'react-native';
@@ -134,7 +135,7 @@ export type InputControllerType<T extends FieldValues> = {
 interface ControlledInputProps<T extends FieldValues>
   extends NInputProps, InputControllerType<T> {}
 
-export const Input = forwardRef<NTextInput, NInputProps>((props, ref) => {
+export const Input = forwardRef<InputRef, NInputProps>((props, ref) => {
   const {
     containerClassName,
     label,

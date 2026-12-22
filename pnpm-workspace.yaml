@@ -1,0 +1,4 @@
+nodeLinker: hoisted
+allowBuilds:
+  # Ships prebuilt binaries, no install script needed
+  '@parcel/watcher': false

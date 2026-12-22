@@ -74,11 +74,18 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.UPDATE_FROM_UPSTREAM_PAT }}
       - name: Set upstream version to sync with
+        env:
+          INPUT_VERSION: ${{ inputs.upstream-version }}
         run: |
-          if [ -z "${{ inputs.upstream-version }}" ]; then
+          if [ -z "$INPUT_VERSION" ]; then
             UPSTREAM_UPDATE_VERSION=$(curl -s https://api.github.com/repos/${{ env.UPSTREAM_REPOSITORY }}/releases/latest | jq '.tag_name' | sed 's/\"//g')
           else
-            UPSTREAM_UPDATE_VERSION=${{ inputs.upstream-version }}
+            UPSTREAM_UPDATE_VERSION="$INPUT_VERSION"
+          fi
+          # Later steps interpolate this value into scripts
+          if ! [[ "$UPSTREAM_UPDATE_VERSION" =~ ^[0-9A-Za-z._-]+$ ]]; then
+            echo "❌ Invalid upstream version"
+            exit 1
           fi
           echo "UPSTREAM_UPDATE_VERSION=$UPSTREAM_UPDATE_VERSION" >> $GITHUB_ENV
       - name: Check if branch already exists

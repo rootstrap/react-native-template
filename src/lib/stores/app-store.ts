@@ -21,8 +21,8 @@ export const useAppStore = create<AppStore>()(
       hydrated: false,
       language: 'en',
       appVersion: '',
-      previousAppState: AppState.currentState,
-      currentAppState: AppState.currentState,
+      previousAppState: (AppState.currentState ?? 'unknown') as AppStateStatus,
+      currentAppState: (AppState.currentState ?? 'unknown') as AppStateStatus,
       changeLanguage: (language: Language) => {
         set({
           language,

@@ -10,7 +10,7 @@ import { translate } from '@/lib';
 const schema = z.object({
   email: z
     .string({
-      required_error: 'Required',
+      error: 'Required',
     })
     .min(1, 'Required')
     .email(translate('forgotPassword.emailInvalidFormatFormError')),
@@ -64,7 +64,7 @@ export const ForgotPasswordForm = (props: ForgotPasswordFormProps) => {
           <Button
             testID="send-email-button"
             label={t('forgotPassword.buttonLabel')}
-            onPress={handleSubmit(onSubmit)}
+            onPress={() => handleSubmit(onSubmit)()}
           />
         </View>
       </View>

@@ -42,11 +42,6 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: 🔍 GH_TOKEN
-        if: env.GH_TOKEN == ''
-        env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN }}
-        run: echo "GH_TOKEN=${GH_TOKEN}" >> $GITHUB_ENV
       - name: 📦 Checkout project repo
         uses: actions/checkout@v4
         with:
@@ -56,12 +51,8 @@ jobs:
         run: |
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git config --global user.name "github-actions[bot]"
-      - name: 📦 Setup Node + YARN
-        uses: ./.github/actions/setup-node-yarn-install
-      - name: 📦 Install CLI Dependencies
-        run: |
-          cd cli
-          yarn install --frozen-lockfile
+      - name: 📦 Setup Node + PNPM
+        uses: ./.github/actions/setup-node-pnpm-install
       - name: 📦 Bump release version
         run: |
           cd cli
@@ -74,13 +65,13 @@ jobs:
           git add "cli/package.json"
           git commit -m "build(cli): release CLI v${{ env.NEW_VERSION }}"
       - name: 🔑 Set publishing config
-        run: yarn config set '//registry.npmjs.org/:_authToken' "${NPM_TOKEN}"
+        run: pnpm config set '//registry.npmjs.org/:_authToken' "${NPM_TOKEN}"
         env:
           NPM_TOKEN: ${{secrets.NPM_TOKEN}}
       - name: 📦 Publish to NPM registry
         run: |
           cd cli
-          yarn publish --verbose --tag ${{ env.RELEASE_TAG }}
+          pnpm publish --no-git-checks --tag ${{ env.RELEASE_TAG }}
       - name: 🔗 Push changes to repository
         run: |
           git push origin && git push --tags

@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import type { TextProps, TextStyle } from 'react-native';
+import type { TextProps } from 'react-native';
 import { I18nManager, StyleSheet, Text as NNText } from 'react-native';
 import { twMerge } from 'tailwind-merge';
 
@@ -27,7 +27,7 @@ export const Text = ({
     [className],
   );
 
-  const nStyle: TextStyle = useMemo(
+  const nStyle = useMemo(
     () =>
       StyleSheet.flatten([
         {

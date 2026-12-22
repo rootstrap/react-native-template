@@ -9,6 +9,7 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { type SymbolViewProps, type SymbolWeight } from 'expo-symbols';
 import { type ComponentProps } from 'react';
 import {
+  type ColorValue,
   type OpaqueColorValue,
   type StyleProp,
   type TextStyle,
@@ -84,10 +85,14 @@ const IconRenderer = ({
   type: IconLibrary;
   name: string;
   size: number;
-  color: string | OpaqueColorValue;
+  color: ColorValue;
   style?: StyleProp<TextStyle>;
 }) => {
-  const commonProps = { size, color, style };
+  const commonProps = {
+    size,
+    color: color as string | OpaqueColorValue,
+    style,
+  };
 
   switch (type) {
     case 'material':
@@ -138,7 +143,7 @@ export function Icon<T extends IconLibrary = 'material'>({
   type?: T;
   name: IconNameForLibrary<T>;
   size?: number;
-  color?: string | OpaqueColorValue;
+  color?: ColorValue;
   style?: StyleProp<TextStyle>;
   weight?: SymbolWeight;
 }) {

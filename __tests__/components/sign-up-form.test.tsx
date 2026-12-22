@@ -9,7 +9,7 @@ const NAME_INPUT = 'name-input';
 const PASSWORD_INPUT = 'password-input';
 const PASSWORD_CONFIRMATION_INPUT = 'password-confirmation-input';
 
-function fillValidFormData() {
+async function fillValidFormData() {
   const emailInput = screen.getByTestId(EMAIL_INPUT);
   const nameInput = screen.getByTestId(NAME_INPUT);
   const passwordInput = screen.getByTestId(PASSWORD_INPUT);
@@ -17,13 +17,13 @@ function fillValidFormData() {
     PASSWORD_CONFIRMATION_INPUT,
   );
 
-  fireEvent.changeText(emailInput, 'test@example.com');
-  fireEvent.changeText(nameInput, 'Test User');
-  fireEvent.changeText(passwordInput, 'password123');
-  fireEvent.changeText(passwordConfirmationInput, 'password123');
+  await fireEvent.changeText(emailInput, 'test@example.com');
+  await fireEvent.changeText(nameInput, 'Test User');
+  await fireEvent.changeText(passwordInput, 'password123');
+  await fireEvent.changeText(passwordConfirmationInput, 'password123');
 }
 
-function fillMismatchedPasswords() {
+async function fillMismatchedPasswords() {
   const emailInput = screen.getByTestId(EMAIL_INPUT);
   const nameInput = screen.getByTestId(NAME_INPUT);
   const passwordInput = screen.getByTestId(PASSWORD_INPUT);
@@ -31,10 +31,10 @@ function fillMismatchedPasswords() {
     PASSWORD_CONFIRMATION_INPUT,
   );
 
-  fireEvent.changeText(emailInput, 'test@example.com');
-  fireEvent.changeText(nameInput, 'Test User');
-  fireEvent.changeText(passwordInput, 'password123');
-  fireEvent.changeText(passwordConfirmationInput, 'different123');
+  await fireEvent.changeText(emailInput, 'test@example.com');
+  await fireEvent.changeText(nameInput, 'Test User');
+  await fireEvent.changeText(passwordInput, 'password123');
+  await fireEvent.changeText(passwordConfirmationInput, 'different123');
 }
 
 function expectFormFieldsToBePresent() {
@@ -47,17 +47,17 @@ function expectFormFieldsToBePresent() {
 
 describe('SignUpForm - rendering', () => {
   it('renders correctly', async () => {
-    render(<SignUpForm />);
+    await render(<SignUpForm />);
     expect(await screen.findByText(/Sign up/i)).toBeOnTheScreen();
   });
 
-  it('should render all form fields', () => {
-    render(<SignUpForm />);
+  it('should render all form fields', async () => {
+    await render(<SignUpForm />);
     expectFormFieldsToBePresent();
   });
 
-  it('should show loading state when isPending is true', () => {
-    render(<SignUpForm isPending={true} />);
+  it('should show loading state when isPending is true', async () => {
+    await render(<SignUpForm isPending={true} />);
 
     const button = screen.getByTestId(SIGN_UP_BUTTON);
     expect(button.props.accessibilityState.disabled).toBe(true);
@@ -67,11 +67,11 @@ describe('SignUpForm - rendering', () => {
 describe('SignUpForm - validation', () => {
   describe('required fields', () => {
     it('should display required error when values are empty', async () => {
-      render(<SignUpForm />);
+      await render(<SignUpForm />);
 
       const button = screen.getByTestId(SIGN_UP_BUTTON);
       expect(screen.queryByText(/Email is required/i)).not.toBeOnTheScreen();
-      fireEvent.press(button);
+      await fireEvent.press(button);
 
       expect(await screen.findByText(/Email is required/i)).toBeOnTheScreen();
       expect(screen.getByText(/Name is required/i)).toBeOnTheScreen();
@@ -83,13 +83,13 @@ describe('SignUpForm - validation', () => {
 
   describe('email validation', () => {
     it('should display email validation error when email is invalid', async () => {
-      render(<SignUpForm />);
+      await render(<SignUpForm />);
 
       const button = screen.getByTestId(SIGN_UP_BUTTON);
       const emailInput = screen.getByTestId(EMAIL_INPUT);
 
-      fireEvent.changeText(emailInput, 'invalid-email');
-      fireEvent.press(button);
+      await fireEvent.changeText(emailInput, 'invalid-email');
+      await fireEvent.press(button);
 
       expect(
         await screen.findByText(/Invalid Email Format/i),
@@ -99,13 +99,13 @@ describe('SignUpForm - validation', () => {
 
   describe('password validation', () => {
     it('should display password length error when password is too short', async () => {
-      render(<SignUpForm />);
+      await render(<SignUpForm />);
 
       const button = screen.getByTestId(SIGN_UP_BUTTON);
       const passwordInput = screen.getByTestId(PASSWORD_INPUT);
 
-      fireEvent.changeText(passwordInput, '123');
-      fireEvent.press(button);
+      await fireEvent.changeText(passwordInput, '123');
+      await fireEvent.press(button);
 
       expect(
         await screen.findByText(/Password must be at least 6 characters/i),
@@ -113,11 +113,11 @@ describe('SignUpForm - validation', () => {
     });
 
     it('should display password confirmation error when passwords do not match', async () => {
-      render(<SignUpForm />);
+      await render(<SignUpForm />);
 
       const button = screen.getByTestId(SIGN_UP_BUTTON);
-      fillMismatchedPasswords();
-      fireEvent.press(button);
+      await fillMismatchedPasswords();
+      await fireEvent.press(button);
 
       expect(
         await screen.findByText(/Passwords do not match/i),
@@ -129,11 +129,11 @@ describe('SignUpForm - validation', () => {
 describe('SignUpForm - form submission', () => {
   it('should call onSubmit when form is valid', async () => {
     const mockOnSubmit = jest.fn();
-    render(<SignUpForm onSubmit={mockOnSubmit} />);
+    await render(<SignUpForm onSubmit={mockOnSubmit} />);
 
     const button = screen.getByTestId(SIGN_UP_BUTTON);
-    fillValidFormData();
-    fireEvent.press(button);
+    await fillValidFormData();
+    await fireEvent.press(button);
 
     // Wait a bit for form validation
     await screen.findByTestId(SIGN_UP_BUTTON);

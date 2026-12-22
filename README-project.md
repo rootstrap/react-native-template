@@ -10,7 +10,7 @@ Mobile App </h1>
 - [Node.js LTS release](https://nodejs.org/en/)
 - [Git](https://git-scm.com/)
 - [Watchman](https://facebook.github.io/watchman/docs/install#buildinstall), required only for macOS or Linux users
-- [Yarn](https://yarnpkg.com/getting-started/install)
+- [pnpm](https://pnpm.io/installation)
 - [Cursor](https://www.cursor.com/) or [VS Code Editor](https://code.visualstudio.com/download) ⚠️ Make sure to install all recommended extension from `.vscode/extensions.json`
 
 ## 👋 Quick start
@@ -22,24 +22,24 @@ git clone https://github.com/user/repo-name
 
 cd ./repo-name
 
-yarn install
+pnpm install
 ```
 
 To run the app on ios
 
 ```sh
-yarn ios
+pnpm ios
 ```
 
 To run the app on Android
 
 ```sh
-yarn android
+pnpm android
 ```
 
 To build your app locally you can run any of the build scripts with --local.
 
-`yarn build:development:ios --local`
+`pnpm build:development:ios --local`
 
 ## ✍️ Documentation
 

@@ -1,16 +1,14 @@
-import { ActivityIndicator } from 'react-native';
-
 import { Buttons } from '@/components/buttons';
 import { render, screen } from '@/lib/test-utils';
 
 describe('Buttons component', () => {
-  it('should render the title', () => {
-    render(<Buttons />);
+  it('should render the title', async () => {
+    await render(<Buttons />);
     expect(screen.getByText('Buttons')).toBeTruthy();
   });
 
-  it('should render all button variants', () => {
-    render(<Buttons />);
+  it('should render all button variants', async () => {
+    await render(<Buttons />);
 
     // Check for small buttons (there are multiple, so use getAllByText)
     const smallButtons = screen.getAllByText('small');
@@ -26,12 +24,14 @@ describe('Buttons component', () => {
     expect(screen.getByText('Secondary Button Disabled')).toBeTruthy();
   });
 
-  it('should render loading buttons with activity indicators', () => {
-    const { UNSAFE_getAllByType } = render(<Buttons />);
+  it('should render loading buttons with activity indicators', async () => {
+    await render(<Buttons />);
 
     // Loading buttons show ActivityIndicator instead of text
     // Look for ActivityIndicator components directly
-    const activityIndicators = UNSAFE_getAllByType(ActivityIndicator);
+    const activityIndicators = screen.container.queryAll(
+      (node) => node.type === 'ActivityIndicator',
+    );
     expect(activityIndicators.length).toBeGreaterThan(0);
   });
 });

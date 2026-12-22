@@ -31,30 +31,30 @@ describe('useIsFirstTime', () => {
     jest.clearAllMocks();
   });
 
-  it('should return true when isFirstTime is undefined', () => {
+  it('should return true when isFirstTime is undefined', async () => {
     mockUseMMKVBoolean.mockReturnValue([undefined, jest.fn()]);
 
-    const { result } = renderHook(() => useIsFirstTime());
+    const { result } = await renderHook(() => useIsFirstTime());
 
     expect(result.current[0]).toBe(true);
     expect(typeof result.current[1]).toBe('function');
   });
 
-  it('should return the actual value when isFirstTime is defined', () => {
+  it('should return the actual value when isFirstTime is defined', async () => {
     const mockSetIsFirstTime = jest.fn();
     mockUseMMKVBoolean.mockReturnValue([false, mockSetIsFirstTime]);
 
-    const { result } = renderHook(() => useIsFirstTime());
+    const { result } = await renderHook(() => useIsFirstTime());
 
     expect(result.current[0]).toBe(false);
     expect(result.current[1]).toBe(mockSetIsFirstTime);
   });
 
-  it('should return true when isFirstTime is true', () => {
+  it('should return true when isFirstTime is true', async () => {
     const mockSetIsFirstTime = jest.fn();
     mockUseMMKVBoolean.mockReturnValue([true, mockSetIsFirstTime]);
 
-    const { result } = renderHook(() => useIsFirstTime());
+    const { result } = await renderHook(() => useIsFirstTime());
 
     expect(result.current[0]).toBe(true);
     expect(result.current[1]).toBe(mockSetIsFirstTime);

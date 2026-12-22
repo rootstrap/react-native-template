@@ -14,7 +14,7 @@ describe('Checkbox component', () => {
 
   it('<Checkbox /> renders correctly and call on change on Press', async () => {
     const mockOnChange = jest.fn((checked) => checked);
-    render(
+    await render(
       <Checkbox
         testID="checkbox"
         onChange={mockOnChange}
@@ -34,14 +34,14 @@ describe('Checkbox component', () => {
       'agree',
     );
 
-    fireEvent.press(screen.getByTestId('checkbox'));
+    await fireEvent.press(screen.getByTestId('checkbox'));
     expect(mockOnChange).toHaveBeenCalledTimes(1);
     expect(mockOnChange).toHaveBeenCalledWith(true);
   });
 
   it("<CheckBox/> shouldn't change value while disabled", async () => {
     const mockOnChange = jest.fn((checked) => checked);
-    render(
+    await render(
       <Checkbox
         disabled={true}
         testID="checkbox"
@@ -52,12 +52,12 @@ describe('Checkbox component', () => {
     );
     expect(screen.getByTestId('checkbox')).toBeOnTheScreen();
     expect(screen.getByTestId('checkbox')).toBeDisabled();
-    fireEvent.press(screen.getByTestId('checkbox'));
+    await fireEvent.press(screen.getByTestId('checkbox'));
     expect(mockOnChange).toHaveBeenCalledTimes(0);
   });
   it('<CheckBox/> Should render the correct label', async () => {
     const mockOnChange = jest.fn((checked) => checked);
-    render(
+    await render(
       <Checkbox
         disabled={true}
         testID="checkbox"
@@ -80,13 +80,13 @@ describe('Checkbox component', () => {
       'agree',
     );
     expect(screen.getByTestId(CHECKBOX_LABEL)).toHaveTextContent(AGREE_TERMS);
-    fireEvent.press(screen.getByTestId('checkbox'));
+    await fireEvent.press(screen.getByTestId('checkbox'));
     expect(mockOnChange).toHaveBeenCalledTimes(0);
   });
 
-  it('<Checkbox /> should not render label when empty or not provided', () => {
+  it('<Checkbox /> should not render label when empty or not provided', async () => {
     const mockOnChange = jest.fn((checked) => checked);
-    render(
+    await render(
       <Checkbox
         testID="checkbox"
         label=""
@@ -97,9 +97,9 @@ describe('Checkbox component', () => {
     expect(screen.queryByTestId(CHECKBOX_LABEL)).not.toBeOnTheScreen();
   });
 
-  it('<Checkbox /> renders as checked when checked prop is true', () => {
+  it('<Checkbox /> renders as checked when checked prop is true', async () => {
     const mockOnChange = jest.fn((checked) => checked);
-    render(
+    await render(
       <Checkbox
         testID="checkbox"
         onChange={mockOnChange}
@@ -109,7 +109,7 @@ describe('Checkbox component', () => {
       />,
     );
     expect(screen.getByTestId('checkbox')).toBeChecked();
-    fireEvent.press(screen.getByTestId('checkbox'));
+    await fireEvent.press(screen.getByTestId('checkbox'));
     expect(mockOnChange).toHaveBeenCalledWith(false); // Checkbox should toggle to unchecked
   });
 });
@@ -119,7 +119,7 @@ describe('Radio component ', () => {
 
   it('<Radio /> renders correctly and call on change on Press', async () => {
     const mockOnChange = jest.fn((checked) => checked);
-    render(
+    await render(
       <Radio
         testID="radio"
         onChange={mockOnChange}
@@ -133,14 +133,14 @@ describe('Radio component ', () => {
     expect(screen.getByTestId('radio')).not.toBeChecked();
     expect(screen.getByTestId('radio').props.accessibilityRole).toBe('radio');
     expect(screen.getByTestId('radio').props.accessibilityLabel).toBe('agree');
-    fireEvent.press(screen.getByTestId('radio'));
+    await fireEvent.press(screen.getByTestId('radio'));
     expect(mockOnChange).toHaveBeenCalledTimes(1);
     expect(mockOnChange).toHaveBeenCalledWith(true);
   });
 
   it('<Radio /> should render the correct label', async () => {
     const mockOnChange = jest.fn((checked) => checked);
-    render(
+    await render(
       <Radio
         testID="radio"
         onChange={mockOnChange}
@@ -158,14 +158,14 @@ describe('Radio component ', () => {
     );
     expect(screen.getByTestId('radio').props.accessibilityRole).toBe('radio');
     expect(screen.getByTestId('radio').props.accessibilityLabel).toBe('agree');
-    fireEvent.press(screen.getByTestId(RADIO_LABEL));
+    await fireEvent.press(screen.getByTestId(RADIO_LABEL));
     expect(mockOnChange).toHaveBeenCalledTimes(1);
     expect(mockOnChange).toHaveBeenCalledWith(true);
   });
 
   it("<Radio/> shouldn't change value while disabled", async () => {
     const mockOnChange = jest.fn((checked) => checked);
-    render(
+    await render(
       <Radio
         disabled={true}
         testID="radio"
@@ -176,7 +176,7 @@ describe('Radio component ', () => {
     );
     expect(screen.getByTestId('radio')).toBeOnTheScreen();
     expect(screen.getByTestId('radio')).toBeDisabled();
-    fireEvent.press(screen.getByTestId('radio'));
+    await fireEvent.press(screen.getByTestId('radio'));
     expect(mockOnChange).toHaveBeenCalledTimes(0);
   });
 });
@@ -186,7 +186,7 @@ describe('Switch component ', () => {
 
   it('<Switch /> renders correctly and call on change on Press', async () => {
     const mockOnChange = jest.fn((checked) => checked);
-    render(
+    await render(
       <Switch
         testID="switch"
         onChange={mockOnChange}
@@ -202,14 +202,14 @@ describe('Switch component ', () => {
     );
     expect(screen.getByTestId('switch').props.accessibilityRole).toBe('switch');
     expect(screen.getByTestId('switch').props.accessibilityLabel).toBe('agree');
-    fireEvent.press(screen.getByTestId('switch'));
+    await fireEvent.press(screen.getByTestId('switch'));
     expect(mockOnChange).toHaveBeenCalledTimes(1);
     expect(mockOnChange).toHaveBeenCalledWith(true);
   });
 
   it('<Switch /> should render the correct label', async () => {
     const mockOnChange = jest.fn((checked) => checked);
-    render(
+    await render(
       <Switch
         testID="switch"
         onChange={mockOnChange}
@@ -226,14 +226,14 @@ describe('Switch component ', () => {
     );
     expect(screen.getByTestId('switch').props.accessibilityRole).toBe('switch');
     expect(screen.getByTestId('switch').props.accessibilityLabel).toBe('agree');
-    fireEvent.press(screen.getByTestId(SWITCH_LABEL));
+    await fireEvent.press(screen.getByTestId(SWITCH_LABEL));
     expect(mockOnChange).toHaveBeenCalledTimes(1);
     expect(mockOnChange).toHaveBeenCalledWith(true);
   });
 
   it("<Switch/> shouldn't change value while disabled", async () => {
     const mockOnChange = jest.fn((checked) => checked);
-    render(
+    await render(
       <Switch
         disabled={true}
         testID="switch"
@@ -243,13 +243,13 @@ describe('Switch component ', () => {
       />,
     );
     expect(screen.getByTestId('switch')).toBeOnTheScreen();
-    fireEvent.press(screen.getByTestId('switch'));
+    await fireEvent.press(screen.getByTestId('switch'));
     expect(mockOnChange).toHaveBeenCalledTimes(0);
   });
 
-  it('<Switch /> should not render label when empty or not provided', () => {
+  it('<Switch /> should not render label when empty or not provided', async () => {
     const mockOnChange = jest.fn((checked) => checked);
-    render(
+    await render(
       <Switch
         testID="switch"
         label=""
@@ -260,9 +260,9 @@ describe('Switch component ', () => {
     expect(screen.queryByTestId(SWITCH_LABEL)).not.toBeOnTheScreen();
   });
 
-  it('<Switch /> renders as checked when checked prop is true', () => {
+  it('<Switch /> renders as checked when checked prop is true', async () => {
     const mockOnChange = jest.fn((checked) => checked);
-    render(
+    await render(
       <Switch
         testID="switch"
         onChange={mockOnChange}
@@ -274,7 +274,7 @@ describe('Switch component ', () => {
     expect(screen.getByTestId('switch').props.accessibilityState.checked).toBe(
       true,
     );
-    fireEvent.press(screen.getByTestId('switch'));
+    await fireEvent.press(screen.getByTestId('switch'));
     expect(mockOnChange).toHaveBeenCalledWith(false); // Switch should toggle to unchecked
   });
 });

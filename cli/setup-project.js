@@ -17,21 +17,11 @@ const initializeProjectRepository = async (projectName) => {
 };
 
 const installDependencies = async (projectName) => {
-  const projectRoot = path.resolve(process.cwd(), projectName);
-  const packageJsonPath = path.join(projectRoot, 'package.json');
-
-  const packageJson = fs.readJsonSync(packageJsonPath);
-  const hasPackageManager = !!packageJson.packageManager;
-
-  const installCommand = hasPackageManager
-    ? `cd ${projectName} && corepack enable && corepack install`
-    : `cd ${projectName} && yarn install`;
-
-  await runCommand(installCommand, {
+  await runCommand(`cd ${projectName} && pnpm install`, {
     loading: 'Installing project dependencies',
     success: 'Dependencies installed',
     error:
-      'Failed to install dependencies. Make sure Corepack is enabled (corepack enable)',
+      'Failed to install dependencies. Make sure pnpm is installed (https://pnpm.io/installation)',
   });
 };
 

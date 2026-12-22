@@ -19,9 +19,7 @@ const appIconBadgeConfig: AppIconBadgeConfig = {
   ],
 };
 
-export default ({
-  config,
-}: ConfigContext): ExpoConfig & { newArchEnabled?: boolean } => ({
+export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: Env.NAME,
   description: `${Env.NAME} Mobile App`,
@@ -32,7 +30,6 @@ export default ({
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'automatic',
-  newArchEnabled: true,
   updates: {
     fallbackToCacheTimeout: 0,
     url: `https://u.expo.dev/${Env.EAS_PROJECT_ID}`,
@@ -77,8 +74,6 @@ export default ({
     [
       'expo-build-properties',
       {
-        buildReactNativeFromSource: true,
-        useHermesV1: true,
         ios: {
           deploymentTarget: '16.4',
         },

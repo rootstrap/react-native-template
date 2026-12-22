@@ -21,7 +21,7 @@ import {
 export { ErrorBoundary } from 'expo-router';
 
 export const unstable_settings = {
-  initialRouteName: '(app)',
+  anchor: '(app)',
 };
 
 loadSelectedTheme();
@@ -39,11 +39,17 @@ function GuardedStack() {
 
   return (
     <Stack>
-      <Stack.Protected guard={isFirstTime}>
+      <Stack.Protected
+        guard={isFirstTime}
+        redirectTo={isAuthenticated ? '(app)' : 'sign-in'}
+      >
         <Stack.Screen name="onboarding" options={{ headerShown: false }} />
       </Stack.Protected>
 
-      <Stack.Protected guard={isAuthenticated}>
+      <Stack.Protected
+        guard={isAuthenticated}
+        redirectTo={isFirstTime ? 'onboarding' : 'sign-in'}
+      >
         <Stack.Screen name="(app)" options={{ headerShown: false }} />
         <Stack.Screen
           name="update-password"
@@ -53,7 +59,7 @@ function GuardedStack() {
         />
       </Stack.Protected>
 
-      <Stack.Protected guard={!isAuthenticated}>
+      <Stack.Protected guard={!isAuthenticated} redirectTo="(app)">
         <Stack.Screen name="sign-in" options={{ headerShown: false }} />
         <Stack.Screen name="sign-up" />
         <Stack.Screen name="forgot-password" />

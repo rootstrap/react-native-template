@@ -1,0 +1,31 @@
+# 🔗 Links:
+# Source file: https://github.com/Tulpar-Yazilim/expo-starter-template/blob/master/.github/actions/setup-node-pnpm-install/action.yml
+# Composite actions docs: https://docs.github.com/en/actions/creating-actions/creating-a-composite-action
+
+# ✍️ Description:
+# This is a composite action, which means it can be used in other actions.
+# It is used in almost all workflows to set up the environment and install dependencies.
+# Updating the Node version in .nvmrc will be reflected in all workflows automatically.
+
+# 👀 Example usage:
+#       - name : 📦 Setup Node + PNPM + install deps
+#         uses: ./.github/actions/setup-node-pnpm-install
+
+name: 'Setup  Node + PNPM + Install Dependencies'
+description: 'Setup  Node + PNPM + Install Dependencies'
+runs:
+  using: 'composite'
+  steps:
+    # pnpm version comes from `packageManager` in package.json
+    - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      name: Install pnpm
+
+    - uses: actions/setup-node@v4
+      name: Install Node.js
+      with:
+        node-version-file: '.nvmrc'
+        cache: pnpm
+
+    - name: 📦 Install Project Dependencies
+      run: pnpm install --frozen-lockfile
+      shell: bash

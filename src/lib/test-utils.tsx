@@ -3,9 +3,8 @@ import '@shopify/flash-list/jestSetup';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import type { RenderOptions } from '@testing-library/react-native';
 import { render, userEvent } from '@testing-library/react-native';
-import { NavigationContainer } from 'expo-router/build/react-navigation';
+import type React from 'react';
 import type { ReactElement } from 'react';
-import React from 'react';
 
 jest.mock('@dev-plugins/react-query', () => ({
   useReactQueryDevTools: jest.fn(),
@@ -14,9 +13,7 @@ jest.mock('@dev-plugins/react-query', () => ({
 const createAppWrapper =
   () =>
   ({ children }: { children: React.ReactNode }) => (
-    <BottomSheetModalProvider>
-      <NavigationContainer>{children}</NavigationContainer>
-    </BottomSheetModalProvider>
+    <BottomSheetModalProvider>{children}</BottomSheetModalProvider>
   );
 
 const customRender = (
@@ -28,14 +25,14 @@ const customRender = (
 };
 
 // use this if you want to test user events
-export const setup = (
+export const setup = async (
   ui: ReactElement,
   options?: Omit<RenderOptions, 'wrapper'>,
 ) => {
   const Wrapper = createAppWrapper();
   return {
     user: userEvent.setup(),
-    ...render(ui, { wrapper: Wrapper, ...options }),
+    ...(await render(ui, { wrapper: Wrapper, ...options })),
   };
 };
 
