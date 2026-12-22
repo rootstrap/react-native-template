@@ -16,7 +16,6 @@
       "validation": {
         "emailRequired": "E-posta gerekli",
         "invalidEmail": "Geçersiz e-posta formatı",
-        "passwordMinChars": "Şifre en az 6 karakter olmalıdır",
         "passwordRequired": "Şifre gerekli",
         "usernameRequired": "Kullanıcı adı gerekli"
       }
@@ -185,8 +184,14 @@
       "title": "Tema"
     },
     "title": "Ayarlar",
+    "turkish": "Türkçe",
     "version": "Sürüm",
     "website": "Web Sitesi"
+  },
+  "tabs": {
+    "create": "Oluştur",
+    "feed": "Akış",
+    "style": "Stil"
   },
   "updatePassword": {
     "buttonLabel": "Şifreyi Güncelle",

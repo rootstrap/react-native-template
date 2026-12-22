@@ -98,7 +98,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ],
     'expo-dev-client',
     'expo-localization',
-    'expo-router',
+    // The sitemap lists every route, keep it out of production
+    ['expo-router', { sitemap: Env.APP_ENV !== 'production' }],
     'expo-status-bar',
     ['app-icon-badge', appIconBadgeConfig],
     ['react-native-edge-to-edge'],

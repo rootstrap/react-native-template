@@ -24,8 +24,11 @@ export const LanguageItem = () => {
   );
 
   const langs = useMemo(
-    () => [{ label: translate('settings.english'), value: 'en' }],
-    [],
+    () => [
+      { label: translate('settings.english'), value: 'en' },
+      { label: translate('settings.turkish'), value: 'tr' },
+    ],
+    [language],
   );
 
   const selectedLanguage = useMemo(

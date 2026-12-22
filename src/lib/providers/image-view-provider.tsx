@@ -7,7 +7,8 @@ import React, {
   useState,
   useTransition,
 } from 'react';
-import ImageView from 'react-native-image-viewing';
+
+import { ImageViewing } from './image-viewing';
 
 type ImageItem = { uri: string };
 
@@ -47,7 +48,7 @@ export const ImageViewerProvider: FC<{ children: ReactNode }> = ({
       {children}
 
       {visible && images.length > 0 && (
-        <ImageView
+        <ImageViewing
           images={images}
           imageIndex={index}
           visible

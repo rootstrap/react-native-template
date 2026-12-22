@@ -10,6 +10,7 @@ jest.mock('@dev-plugins/react-query', () => ({
 }));
 
 jest.mock('@/lib', () => ({
+  translate: (key: string) => key,
   useAuth: jest.fn(),
   useAuthProvider: jest.fn(),
   useIsFirstTime: jest.fn(),

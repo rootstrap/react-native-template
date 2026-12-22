@@ -19,7 +19,6 @@ export const useAppStore = create<AppStore>()(
   persist(
     (set) => ({
       hydrated: false,
-      language: 'en',
       appVersion: '',
       previousAppState: (AppState.currentState ?? 'unknown') as AppStateStatus,
       currentAppState: (AppState.currentState ?? 'unknown') as AppStateStatus,

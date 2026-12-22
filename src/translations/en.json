@@ -16,7 +16,6 @@
       "validation": {
         "emailRequired": "Email is required",
         "invalidEmail": "Invalid email format",
-        "passwordMinChars": "Password must be at least 6 characters",
         "passwordRequired": "Password is required",
         "usernameRequired": "Username is required"
       }
@@ -185,8 +184,14 @@
       "title": "Theme"
     },
     "title": "Settings",
+    "turkish": "Turkish",
     "version": "Version",
     "website": "Website"
+  },
+  "tabs": {
+    "create": "Create",
+    "feed": "Feed",
+    "style": "Style"
   },
   "updatePassword": {
     "buttonLabel": "Update Password",
