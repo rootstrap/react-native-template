@@ -20,15 +20,15 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: 📦 Setup Node + YARN + install deps
-        uses: ./.github/actions/setup-node-yarn-install
+      - name: 📦 Setup Node + PNPM + install deps
+        uses: ./.github/actions/setup-node-pnpm-install
 
       - name: Run Tests
-        run: yarn test:ci
+        run: pnpm test:ci
 
       - name: SonarQube Scan
         if: env.SONAR_TOKEN != '' && env.SONAR_HOST_URL != '' && env.SONAR_PROJECT != ''
-        uses: sonarsource/sonarqube-scan-action@master
+        uses: sonarsource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONAR_URL }}

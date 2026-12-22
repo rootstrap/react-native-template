@@ -36,18 +36,18 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: 📦 Setup Node + YARN + install deps
-        uses: ./.github/actions/setup-node-yarn-install
+      - name: 📦 Setup Node + PNPM + install deps
+        uses: ./.github/actions/setup-node-pnpm-install
 
       - name: 📦 Install Reviewdog
         if: github.event_name == 'pull_request'
-        uses: reviewdog/action-setup@v1
+        uses: reviewdog/action-setup@d8a7baabd7f3e8544ee4dbde3ee41d0011c3a93f # v1.5.0
 
       - name: 🏃‍♂️ Run TypeScript PR # Reviewdog tsc errorformat: %f:%l:%c - error TS%n: %m
         # We only need to add the reviewdog step if it's a pull request
         if: github.event_name == 'pull_request'
         run: |
-          yarn type-check | reviewdog -name="tsc" -efm="%f(%l,%c): error TS%n: %m" -reporter="github-pr-review" -filter-mode="nofilter" -fail-on-error -tee
+          pnpm type-check | reviewdog -name="tsc" -efm="%f(%l,%c): error TS%n: %m" -reporter="github-pr-review" -filter-mode="nofilter" -fail-on-error -tee
         env:
           REVIEWDOG_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -55,4 +55,4 @@ jobs:
           🏃‍♂️ Run TypeScript Commit
           # If it's not a Pull Request then we just need to run the type-check
         if: github.event_name != 'pull_request'
-        run: yarn type-check
+        run: pnpm type-check

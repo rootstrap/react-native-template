@@ -70,19 +70,19 @@ jobs:
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git config --global user.name "github-actions[bot]"
 
-      - name: 📦 Setup Node + YARN + install deps
-        uses: ./.github/actions/setup-node-yarn-install
+      - name: 📦 Setup Node + PNPM + install deps
+        uses: ./.github/actions/setup-node-pnpm-install
 
       - name: 🏃‍♂️ Run Template release
         run: |
-          yarn app-release ${{ github.event.inputs.release-type }}
+          pnpm app-release ${{ github.event.inputs.release-type }}
 
       - name: 📝 Get new package version
         run: |
           echo "NEW_VERSION=$(awk -F'"' '/"version": ".+"/{ print $4; exit; }' package.json)" >> $GITHUB_ENV
 
       - name: 🏃‍♂️Create A Github Release
-        uses: ncipollo/release-action@v1
+        uses: ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd # v1.21.0
         with:
           tag: v${{ env.NEW_VERSION }}
           generateReleaseNotes: true

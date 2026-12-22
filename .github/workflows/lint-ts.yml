@@ -36,12 +36,12 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: 📦 Setup Node + YARN + install deps
-        uses: ./.github/actions/setup-node-yarn-install
+      - name: 📦 Setup Node + PNPM + install deps
+        uses: ./.github/actions/setup-node-pnpm-install
 
       - name: 🏃‍♂️ Run ESLint PR
         if: github.event_name == 'pull_request'
-        uses: reviewdog/action-eslint@v1
+        uses: reviewdog/action-eslint@6dad10dc50476699ad1ddbbb19bf55d36f311a39 # v1.37.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           reporter: github-pr-review
@@ -49,4 +49,4 @@ jobs:
 
       - name: 🏃‍♂️ Run ESLint PR
         if: github.event_name != 'pull_request'
-        run: yarn lint
+        run: pnpm lint

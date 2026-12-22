@@ -32,14 +32,14 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: 📦 Setup Node + YARN + install deps
-        uses: ./.github/actions/setup-node-yarn-install
+      - name: 📦 Setup Node + PNPM + install deps
+        uses: ./.github/actions/setup-node-pnpm-install
 
       - name: 🏃‍♂️ Run Tests
-        run: yarn run test:ci
+        run: pnpm run test:ci
 
       - name: Jest Coverage Comment
-        uses: MishaKav/jest-coverage-comment@main
+        uses: MishaKav/jest-coverage-comment@427d714a2f6804b81952684c3395b50af3abf654 # main
         if: (success() || failure()) && github.event_name == 'pull_request'
         with:
           coverage-summary-path: ./coverage/coverage-summary.json

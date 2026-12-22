@@ -4,20 +4,20 @@ Purpose: concise, actionable guidance for Copilot-style assistants working in th
 
 ---
 
-Quick commands (yarn):
-- Start (expo): `yarn start` (default uses EXPO_NO_DOTENV=1)
-- Start for env: `yarn start:development|qa|staging|production`
-- Run on device/emulator: `yarn ios`, `yarn android`, `yarn web`
-- Build (EAS): `yarn build:<env>:ios|android|web` (e.g. `yarn build:development:ios`)
-- Prebuild/native: `yarn prebuild`, `yarn prebuild:<env>`
-- Lint: `yarn lint` (ESLint)
-- Type check: `yarn type-check` (tsc --noemit)
-- Translations lint & fix: `yarn lint:translations` (JSON key sorting)
-- Test (Jest): `yarn test`; watch: `yarn test:watch`
-- Run a single test file/pattern: `yarn test --testPathPattern="<path-or-pattern>"` (example: `yarn test --testPathPattern="src/lib/utils"`)
-- CI coverage: `yarn test:ci`
-- Full checks (lint + type + translations + tests): `yarn check-all`
-- E2E (Maestro): `yarn e2e-test` (uses .maestro/ and APP_ID env)
+Quick commands (pnpm):
+- Start (expo): `pnpm start` (default uses EXPO_NO_DOTENV=1)
+- Start for env: `pnpm start:development|qa|staging|production`
+- Run on device/emulator: `pnpm ios`, `pnpm android`, `pnpm web`
+- Build (EAS): `pnpm build:<env>:ios|android|web` (e.g. `pnpm build:development:ios`)
+- Prebuild/native: `pnpm prebuild`, `pnpm prebuild:<env>`
+- Lint: `pnpm lint` (ESLint)
+- Type check: `pnpm type-check` (tsc --noemit)
+- Translations lint & fix: `pnpm lint:translations` (JSON key sorting)
+- Test (Jest): `pnpm test`; watch: `pnpm test:watch`
+- Run a single test file/pattern: `pnpm test --testPathPatterns="<path-or-pattern>"` (example: `pnpm test --testPathPatterns="src/lib/utils"`)
+- CI coverage: `pnpm test:ci`
+- Full checks (lint + type + translations + tests): `pnpm check-all`
+- E2E (Maestro): `pnpm e2e-test` (uses .maestro/ and APP_ID env)
 
 ---
 
@@ -43,17 +43,17 @@ Key repository conventions (non-obvious / automation-relevant):
 - Small functions: max 3 params; max ~70 lines per function; max ~120 lines per component (enforced by lint rules).
 - Use `createSelectors` (from `src/lib/utils.ts`) when creating Zustand stores — it generates `useX.use.<selector>()` hooks by convention.
 - Import UI primitives from `@/components/ui` rather than raw RN primitives to keep styling consistent.
-- Translation JSON keys must stay sorted (lint enforces this). Use `yarn lint:translations` to auto-fix where possible.
+- Translation JSON keys must stay sorted (lint enforces this). Use `pnpm lint:translations` to auto-fix where possible.
 - Add new native-compatible packages with: `npx expo install <package>` to keep Expo SDK compatibility.
 - Git hooks: Husky + commitlint enforced. Pre-commit runs `tsc --noemit` and ESLint; commit-msg must follow Conventional Commits.
-- Use `yarn` as package manager (preinstall script enforces only-allow yarn).
+- Use `pnpm` as package manager (preinstall script enforces only-allow pnpm).
 
 ---
 
 Assistant / tooling pointers:
 - CLAUDE.md (project root) contains an extended guide and many of the architecture/convention notes — consult it for contextual details.
 - Cursor rules present under `.cursor/` and `.cursor/rules/` — they contain project-specific lint/rule guidance for assistants. Use them if available.
-- E2E automation: `.maestro/` contains Maestro flows; `yarn e2e-test` runs those.
+- E2E automation: `.maestro/` contains Maestro flows; `pnpm e2e-test` runs those.
 
 ---
 
@@ -69,8 +69,8 @@ Files to consult first when answering code changes or CI questions:
 
 When proposing code changes, ensure:
 - Don't import root env.js into `src/` — use `@env` wrapper
-- Keep translation keys sorted if touching `src/translations/*` (run `yarn lint:translations`)
-- Run `yarn lint` and `yarn type-check` locally; pre-commit will also run them
+- Keep translation keys sorted if touching `src/translations/*` (run `pnpm lint:translations`)
+- Run `pnpm lint` and `pnpm type-check` locally; pre-commit will also run them
 
 ---
 
