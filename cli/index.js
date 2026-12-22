@@ -29,6 +29,14 @@ const createApp = async () => {
     process.exit(1);
   }
 
+  // The name ends up in shell commands and config files
+  if (!/^[a-z][\w.-]*$/i.test(projectName)) {
+    consola.error(
+      'The project name must start with a letter and contain only letters, numbers, ".", "-" and "_".',
+    );
+    process.exit(1);
+  }
+
   await cloneLatestTemplateRelease(projectName);
   await setupProject(projectName);
   await installDependencies(projectName);

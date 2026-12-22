@@ -84,6 +84,9 @@ jobs:
     runs-on: ${{ inputs.platform == 'ios' && 'macos-latest' || 'ubuntu-latest' }}
     permissions:
       contents: write
+    # The bot commits versions, git hooks are for developers
+    env:
+      HUSKY: 0
     environment: ${{ github.ref_name == 'main' && 'production' || github.ref_name == 'staging' && 'staging' || github.ref_name == 'qa' && 'qa' || github.ref_name == 'development' && 'development' }}
     steps:
       - name: Set environment variable
@@ -158,7 +161,7 @@ jobs:
           java-version: '17'
 
       - name: ⚙️ Run Prebuild
-        run: pnpm prebuild:${{ env.ENV }}
+        run: pnpm prebuild:${{ env.ENV }} --platform ${{ inputs.platform }}
 
       - name: 📱 Run Build for ${{ inputs.platform }}
         run: |

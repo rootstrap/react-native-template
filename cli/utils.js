@@ -11,6 +11,7 @@ const execShellCommand = (cmd) => {
       if (error) {
         console.warn(error);
         reject(error);
+        return;
       }
       resolve(stdout || stderr);
     });
