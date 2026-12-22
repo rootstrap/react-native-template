@@ -6,6 +6,7 @@ import React from 'react';
 import { Item } from '@/components/settings/item';
 import { ItemsContainer } from '@/components/settings/items-container';
 import { LanguageItem } from '@/components/settings/language-item';
+import { LinkItem } from '@/components/settings/link-item';
 import { ThemeItem } from '@/components/settings/theme-item';
 import {
   colors,
@@ -16,7 +17,7 @@ import {
   Text,
   View,
 } from '@/components/ui';
-import { signOut, translate, useAuth } from '@/lib';
+import { signOut, useAuth } from '@/lib';
 
 export default function Settings() {
   const user = useAuth((state) => state.user);
@@ -78,67 +79,32 @@ export default function Settings() {
 
         {/* Links */}
         <ItemsContainer title="settings.links">
-          <Link
-            asChild
-            href={{
-              pathname: '/www',
-              params: {
-                url: 'https://www.google.com',
-                title: translate('settings.privacy'),
-              },
-            }}
-          >
-            <Item
-              text="settings.privacy"
-              icon={
-                <Icon
-                  type="feather"
-                  name="shield"
-                  size={16}
-                  color={iconColor}
-                />
-              }
-            />
-          </Link>
-          <Link
-            asChild
-            href={{
-              pathname: '/www',
-              params: {
-                url: 'https://www.google.com',
-                title: translate('settings.terms'),
-              },
-            }}
-          >
-            <Item
-              text="settings.terms"
-              icon={
-                <Icon
-                  type="feather"
-                  name="file-text"
-                  size={16}
-                  color={iconColor}
-                />
-              }
-            />
-          </Link>
-          <Link
-            asChild
-            href={{
-              pathname: '/www',
-              params: {
-                url: 'https://www.google.com',
-                title: translate('settings.website'),
-              },
-            }}
-          >
-            <Item
-              text="settings.website"
-              icon={
-                <Icon type="feather" name="globe" size={16} color={iconColor} />
-              }
-            />
-          </Link>
+          <LinkItem
+            text="settings.privacy"
+            url="https://www.google.com"
+            icon={
+              <Icon type="feather" name="shield" size={16} color={iconColor} />
+            }
+          />
+          <LinkItem
+            text="settings.terms"
+            url="https://www.google.com"
+            icon={
+              <Icon
+                type="feather"
+                name="file-text"
+                size={16}
+                color={iconColor}
+              />
+            }
+          />
+          <LinkItem
+            text="settings.website"
+            url="https://www.google.com"
+            icon={
+              <Icon type="feather" name="globe" size={16} color={iconColor} />
+            }
+          />
         </ItemsContainer>
 
         {/* About */}

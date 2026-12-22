@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@/lib/test-utils';
+import { cleanup, fireEvent, render, screen, waitFor } from '@/lib/test-utils';
 
 import { LoginForm } from '../../src/components/login-form';
 
@@ -36,5 +36,16 @@ describe('LoginForm Form ', () => {
     // The error message might be the translation key if i18n isn't initialized in tests
     const errorElement = await screen.findByTestId('email-input-error');
     expect(errorElement).toBeOnTheScreen();
+  });
+
+  it('should submit passwords shorter than the sign-up minimum', async () => {
+    const onSubmit = jest.fn();
+    await render(<LoginForm onSubmit={onSubmit} />);
+
+    await fireEvent.changeText(screen.getByTestId('email-input'), 'a@b.co');
+    await fireEvent.changeText(screen.getByTestId('password-input'), '1234');
+    await fireEvent.press(screen.getByTestId(LOGIN_BUTTON));
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
   });
 });

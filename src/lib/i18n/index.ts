@@ -19,8 +19,8 @@ const SUPPORTED_LANGUAGES = Object.keys(resources) as Array<Language>;
 
 function detectDeviceLanguage(): Language {
   const locales = Localization.getLocales();
-  const code = locales?.[0]?.languageCode?.toLowerCase() ?? '';
-  return (code ?? DEFAULT_LANGUAGE) as Language;
+  const code = locales?.[0]?.languageCode?.toLowerCase();
+  return SUPPORTED_LANGUAGES.find((lang) => lang === code) ?? DEFAULT_LANGUAGE;
 }
 
 function resolveLanguage(): Language {

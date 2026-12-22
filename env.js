@@ -151,7 +151,8 @@ const buildTimeEnvSchema = z.object({
 const _clientEnv = {
   APP_ENV,
   NAME,
-  SCHEME,
+  // Android matches schemes case-sensitively and browsers lowercase them
+  SCHEME: SCHEME.toLowerCase(),
   BUNDLE_ID: withEnvSuffix(BUNDLE_ID),
   PACKAGE: withEnvSuffix(PACKAGE),
   VERSION: packageJSON.version,

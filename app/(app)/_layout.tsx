@@ -1,7 +1,7 @@
 import { Link, Redirect, Tabs } from 'expo-router';
 
 import { Icon, Pressable, Text } from '@/components/ui';
-import { useAuthProvider, useIsFirstTime } from '@/lib';
+import { translate, useAuthProvider, useIsFirstTime } from '@/lib';
 
 export default function TabLayout() {
   const { isAuthenticated, ready } = useAuthProvider();
@@ -18,7 +18,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Feed',
+          title: translate('tabs.feed'),
           tabBarIcon: ({ color }) => (
             <Icon type="feather" name="home" color={color} />
           ),
@@ -29,7 +29,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="style"
         options={{
-          title: 'Style',
+          title: translate('tabs.style'),
           tabBarIcon: ({ color }) => (
             <Icon type="feather" name="codesandbox" color={color} />
           ),
@@ -39,7 +39,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="settings"
         options={{
-          title: 'Settings',
+          title: translate('settings.title'),
           tabBarIcon: ({ color }) => (
             <Icon type="feather" name="settings" color={color} />
           ),
@@ -53,7 +53,7 @@ export default function TabLayout() {
 const CreateNewPostLink = () => (
   <Link href="/feed/add-post" asChild>
     <Pressable>
-      <Text className="px-3 text-primary-300">Create</Text>
+      <Text className="px-3 text-primary-300">{translate('tabs.create')}</Text>
     </Pressable>
   </Link>
 );
