@@ -1,5 +1,5 @@
 <p align="center">
-    <img alt="Expo Starter Template" src="https://tulparyazilim.com.tr/theme/images/tulpar-logo-dark.png" width="200" />
+    <img alt="Expo Starter Template" src="https://www.tulparyazilim.com.tr/brand/tulpar-logo.svg" width="200" />
 </p>
 
 <h1 align="center">
