@@ -62,9 +62,15 @@ jobs:
           node-version-file: '.nvmrc'
       - name: Validate new version
         if: inputs.new-version
+        env:
+          NEW_VERSION: ${{ inputs.new-version }}
         run: |
+          if ! [[ "$NEW_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "❌ New version must look like 1.2.3"
+            exit 1
+          fi
+
           CURRENT_VERSION=$(node -p "require('./package.json').version")
-          NEW_VERSION="${{ inputs.new-version }}"
       
           echo "Current version: $CURRENT_VERSION"
           echo "New version: $NEW_VERSION"
@@ -82,16 +88,16 @@ jobs:
     steps:
       - name: Set environment variable
         run: |
-          if [[ "${{ github.ref_name }}" == "main" ]]; then
+          if [[ "$GITHUB_REF_NAME" == "main" ]]; then
             echo "ENV=production" >> $GITHUB_ENV
-          elif [[ "${{ github.ref_name }}" == "staging" ]]; then
+          elif [[ "$GITHUB_REF_NAME" == "staging" ]]; then
             echo "ENV=staging" >> $GITHUB_ENV
-          elif [[ "${{ github.ref_name }}" == "qa" ]]; then
+          elif [[ "$GITHUB_REF_NAME" == "qa" ]]; then
             echo "ENV=qa" >> $GITHUB_ENV
-          elif [[ "${{ github.ref_name }}" == "development" ]]; then
+          elif [[ "$GITHUB_REF_NAME" == "development" ]]; then
             echo "ENV=development" >> $GITHUB_ENV
           else
-            echo "Invalid branch: ${{ github.ref_name }}. You can only build for main, staging, qa or development branches."
+            echo "Invalid branch: $GITHUB_REF_NAME. You can only build for main, staging, qa or development branches."
             exit 1
           fi
       - name: Check if all required secrets exist
@@ -125,16 +131,18 @@ jobs:
 
       - name: Update version in package.json
         if: inputs.new-version
+        env:
+          NEW_VERSION: ${{ inputs.new-version }}
         run: |
           CURRENT_VERSION=$(node -p "require('./package.json').version")
-          if [ "$CURRENT_VERSION" == "${{inputs.new-version}}" ]; then
-            echo "Current version is already ${{ inputs.new-version }}, no need to update"
+          if [ "$CURRENT_VERSION" == "$NEW_VERSION" ]; then
+            echo "Current version is already $NEW_VERSION, no need to update"
             exit 0
           fi
 
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          pnpm version ${{ inputs.new-version }} --no-git-checks -m "chore: set app version to ${{ inputs.new-version }}"
+          pnpm version "$NEW_VERSION" --no-git-checks -m "chore: set app version to $NEW_VERSION"
 
       - name: Setup latest version of Xcode
         uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
