@@ -190,7 +190,18 @@ policies:
   forbidden_paths:
     patterns:
       - .env
-      - .env.*
+      # Every real env file, by name: `.env.sample` is the committed template (.gitignore allows it), so `.env.*` cannot be used.
+      - .env.local
+      - .env.*.local
+      - .env.development
+      - .env.dev
+      - .env.qa
+      - .env.staging
+      - .env.stage
+      - .env.production
+      - .env.prod
+      - .env.preview
+      - .env.test
       - secrets/**
       - '*.pem'
     mode: blocking
