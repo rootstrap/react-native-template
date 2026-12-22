@@ -1,5 +1,6 @@
 import { useColorScheme } from 'nativewind';
 import React, { forwardRef, type ReactNode } from 'react';
+import { type ViewInstance } from 'react-native';
 
 import { Icon, Pressable, Text, View } from '@/components/ui';
 import colors from '@/components/ui/colors';
@@ -12,7 +13,7 @@ type ItemProps = {
   icon?: ReactNode;
 };
 
-export const Item = forwardRef<View, ItemProps>(
+export const Item = forwardRef<ViewInstance, ItemProps>(
   ({ text, value, icon, onPress }: ItemProps, ref) => {
     const isPressable = onPress !== undefined;
     const { colorScheme } = useColorScheme();

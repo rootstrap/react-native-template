@@ -49,6 +49,7 @@ const AnimatedObj = {
   View: AnimatedView,
   ScrollView: AnimatedScrollView,
   FlatList: AnimatedFlatList,
+  createAnimatedComponent: (component: unknown) => component,
 };
 
 export default AnimatedObj;

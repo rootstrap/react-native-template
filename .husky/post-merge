@@ -4,18 +4,18 @@ changed() {
   git diff --name-only HEAD@{1} HEAD | grep -q "^$1"
 }
 
-echo "🔍 Checking for changes in yarn.lock..."
+echo "🔍 Checking for changes in pnpm-lock.yaml..."
 
-if changed "yarn.lock"; then
-  echo "📦 yarn.lock has changed."
-  echo "👉 Please run 'yarn install' to sync your dependencies."
+if changed "pnpm-lock.yaml"; then
+  echo "📦 pnpm-lock.yaml has changed."
+  echo "👉 Please run 'pnpm install' to sync your dependencies."
 else
   echo "✅ Dependencies are up to date."
 fi
 
 echo
 echo "ℹ️ If necessary, you can run:"
-echo "   yarn prebuild"
+echo "   pnpm prebuild"
 echo
 
 exit 0

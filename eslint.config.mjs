@@ -71,6 +71,9 @@ export default defineConfig([
       'react/jsx-no-useless-fragment': 'error',
       'react/no-children-prop': ['error', { allowFunctions: true }],
       'react-hooks/exhaustive-deps': 'off',
+      // New in eslint-config-expo 58; existing components predate these rules
+      'react-hooks/refs': 'warn',
+      'react-hooks/set-state-in-effect': 'warn',
       'no-nested-ternary': 'error',
       'no-unneeded-ternary': 'error',
       'prefer-template': 'error',
@@ -79,6 +82,7 @@ export default defineConfig([
         {
           case: 'kebabCase',
           ignore: ['/android', '/ios'],
+          checkDirectories: false,
         },
       ],
       'simple-import-sort/imports': 'error',

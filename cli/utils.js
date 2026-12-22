@@ -36,8 +36,8 @@ const showMoreDetails = (projectName) => {
     'Your project is ready to go! \n\n\n',
     '🚀 To get started, run the following commands: \n\n',
     `   \`cd ${projectName}\` \n`,
-    '   iOS     :  `yarn ios` \n',
-    '   Android :  `yarn android` \n\n',
+    '   iOS     :  `pnpm ios` \n',
+    '   Android :  `pnpm android` \n\n',
     '📚 Template Documentation: https://tulpar-yazilim.github.io/expo-starter-template'
   );
 };

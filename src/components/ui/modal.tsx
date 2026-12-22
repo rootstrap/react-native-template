@@ -35,8 +35,9 @@ import {
 } from '@gorhom/bottom-sheet';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useColorScheme } from 'nativewind';
+import type React from 'react';
 import type { ForwardedRef } from 'react';
-import React, {
+import {
   forwardRef,
   memo,
   useCallback,

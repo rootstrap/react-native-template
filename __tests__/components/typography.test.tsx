@@ -2,13 +2,13 @@ import { Typography } from '@/components/typography';
 import { render, screen } from '@/lib/test-utils';
 
 describe('Typography component', () => {
-  it('should render the title', () => {
-    render(<Typography />);
+  it('should render the title', async () => {
+    await render(<Typography />);
     expect(screen.getByText('Typography')).toBeTruthy();
   });
 
-  it('should render all heading levels', () => {
-    render(<Typography />);
+  it('should render all heading levels', async () => {
+    await render(<Typography />);
 
     expect(screen.getByText('H1: Lorem ipsum dolor sit')).toBeTruthy();
     expect(screen.getByText('H2: Lorem ipsum dolor sit')).toBeTruthy();
@@ -16,8 +16,8 @@ describe('Typography component', () => {
     expect(screen.getByText('H4: Lorem ipsum dolor sit')).toBeTruthy();
   });
 
-  it('should render paragraph text', () => {
-    render(<Typography />);
+  it('should render paragraph text', async () => {
+    await render(<Typography />);
 
     expect(
       screen.getByText(/Lorem ipsum dolor sit amet consectetur/),

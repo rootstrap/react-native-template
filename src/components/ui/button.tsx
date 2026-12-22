@@ -1,6 +1,6 @@
 import { useColorScheme } from 'nativewind';
 import { forwardRef, useMemo } from 'react';
-import type { PressableProps, View } from 'react-native';
+import type { PressableProps, ViewInstance } from 'react-native';
 import { ActivityIndicator, Pressable, Text } from 'react-native';
 import type { VariantProps } from 'tailwind-variants';
 import { tv } from 'tailwind-variants';
@@ -151,7 +151,7 @@ interface Props extends ButtonVariants, Omit<PressableProps, 'disabled'> {
   rightIcon?: IconProps;
 }
 
-export const Button = forwardRef<View, Props>(
+export const Button = forwardRef<ViewInstance, Props>(
   (
     {
       label: text,

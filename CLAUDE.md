@@ -6,38 +6,38 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ```bash
 # Start dev server (with environment)
-yarn start:development        # development
-yarn start:qa                 # qa
-yarn start:staging            # staging
-yarn start:production         # production
+pnpm start:development        # development
+pnpm start:qa                 # qa
+pnpm start:staging            # staging
+pnpm start:production         # production
 
 # Run on device
-yarn ios                      # iOS simulator
-yarn android                  # Android emulator
-yarn web                      # Web browser
+pnpm ios                      # iOS simulator
+pnpm android                  # Android emulator
+pnpm web                      # Web browser
 
 # Linting and type checking
-yarn lint                     # ESLint
-yarn type-check               # TypeScript (tsc --noemit)
-yarn lint:translations        # Validate/sort i18n JSON keys
-yarn check-all                # All of the above + tests
+pnpm lint                     # ESLint
+pnpm type-check               # TypeScript (tsc --noemit)
+pnpm lint:translations        # Validate/sort i18n JSON keys
+pnpm check-all                # All of the above + tests
 
 # Testing
-yarn test                     # Run all tests
-yarn test:watch               # Watch mode
-yarn test --testPathPattern="src/lib/utils"  # Single file/pattern
+pnpm test                     # Run all tests
+pnpm test:watch               # Watch mode
+pnpm test --testPathPatterns="src/lib/utils"  # Single file/pattern
 
 # Building (EAS)
-yarn build:development:ios
-yarn build:development:android
-yarn build:production:ios
-yarn build:production:android
+pnpm build:development:ios
+pnpm build:development:android
+pnpm build:production:ios
+pnpm build:production:android
 
 # New packages — always use expo install to get compatible versions
 npx expo install <package-name>
 
 # Prebuild native folders
-yarn prebuild:development
+pnpm prebuild:development
 ```
 
 ## Environment Setup
@@ -104,7 +104,7 @@ Prefer gap/padding on container views over asymmetric margins.
 
 ### Internationalization
 
-i18next + react-i18next. Translation keys live in `src/translations/*.json`. JSON keys **must stay sorted** (enforced by `yarn lint:translations`). Access strings via `useTranslation()` hook. Language preference is stored in `app-store`.
+i18next + react-i18next. Translation keys live in `src/translations/*.json`. JSON keys **must stay sorted** (enforced by `pnpm lint:translations`). Access strings via `useTranslation()` hook. Language preference is stored in `app-store`.
 
 ## Code Conventions
 

@@ -50,7 +50,6 @@ const initI18n = async () => {
     resources,
     lng: currentLanguage,
     fallbackLng: DEFAULT_LANGUAGE,
-    compatibilityJSON: 'v4',
     interpolation: {
       escapeValue: false,
     },

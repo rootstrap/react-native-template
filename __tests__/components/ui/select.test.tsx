@@ -16,9 +16,9 @@ describe('Select component ', () => {
     { value: 'strawberry', label: 'Strawberry' },
     { value: 'vanilla', label: 'Vanilla' },
   ];
-  it('should render correctly ', () => {
+  it('should render correctly ', async () => {
     const onSelect = jest.fn();
-    render(
+    await render(
       <Select
         label="Select options"
         options={options}
@@ -30,9 +30,9 @@ describe('Select component ', () => {
     expect(screen.getByTestId(SELECT_LABEL)).toBeOnTheScreen();
   });
 
-  it('should render the label correctly ', () => {
+  it('should render the label correctly ', async () => {
     const onSelect = jest.fn();
-    render(
+    await render(
       <Select
         label="Select"
         options={options}
@@ -45,9 +45,9 @@ describe('Select component ', () => {
     expect(screen.getByTestId(SELECT_LABEL)).toHaveTextContent('Select');
   });
 
-  it('should render the error correctly ', () => {
+  it('should render the error correctly ', async () => {
     const onSelect = jest.fn();
-    render(
+    await render(
       <Select
         label="Select"
         options={options}
@@ -64,7 +64,7 @@ describe('Select component ', () => {
   });
 
   it('should open options modal on press', async () => {
-    setup(
+    await setup(
       <Select
         label="Select"
         options={options}
@@ -74,7 +74,7 @@ describe('Select component ', () => {
     );
 
     const selectTrigger = screen.getByTestId(SELECT_TRIGGER);
-    fireEvent.press(selectTrigger);
+    await fireEvent.press(selectTrigger);
 
     expect(screen.getByTestId('select-item-chocolate')).toBeOnTheScreen();
     expect(screen.getByTestId('select-item-strawberry')).toBeOnTheScreen();
@@ -84,7 +84,7 @@ describe('Select component ', () => {
   it('should call onSelect on selecting an option', async () => {
     const onSelect = jest.fn();
 
-    const { user } = setup(
+    const { user } = await setup(
       <Select options={options} onSelect={onSelect} testID="select" />,
     );
 

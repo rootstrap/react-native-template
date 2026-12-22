@@ -72,28 +72,28 @@ describe('TabLayout', () => {
     jest.clearAllMocks();
   });
 
-  it('should redirect to onboarding when user is first time', () => {
+  it('should redirect to onboarding when user is first time', async () => {
     setupFirstTimeUser();
-    render(<TabLayout />);
+    await render(<TabLayout />);
     // Since we're mocking Redirect to return null, we just test the logic flow
     expect(mockUseIsFirstTime).toHaveBeenCalled();
   });
 
-  it('should redirect to sign-in when user is not authenticated and auth is ready', () => {
+  it('should redirect to sign-in when user is not authenticated and auth is ready', async () => {
     setupUnauthenticatedUser();
-    render(<TabLayout />);
+    await render(<TabLayout />);
     expect(mockUseAuth).toHaveBeenCalled();
   });
 
-  it('should render tabs when user is authenticated', () => {
+  it('should render tabs when user is authenticated', async () => {
     setupAuthenticatedUser();
-    render(<TabLayout />);
+    await render(<TabLayout />);
     expect(mockUseAuth).toHaveBeenCalled();
   });
 
-  it('should call useAuth and useIsFirstTime hooks', () => {
+  it('should call useAuth and useIsFirstTime hooks', async () => {
     setupAuthenticatedUser();
-    render(<TabLayout />);
+    await render(<TabLayout />);
     expect(mockUseAuth).toHaveBeenCalled();
     expect(mockUseIsFirstTime).toHaveBeenCalled();
   });

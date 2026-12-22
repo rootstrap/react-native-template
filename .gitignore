@@ -5,7 +5,6 @@ npm-debug.*
 *.mobileprovision
 *.orig.*
 web-build/
-yarn-error.log
 /coverage
 
 /ios
