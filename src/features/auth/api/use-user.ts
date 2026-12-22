@@ -1,6 +1,6 @@
 import { createMutation, createQuery } from 'react-query-kit';
 
-import { client } from '../common';
+import { client } from '@/api/common';
 
 export type User = {
   id: number;

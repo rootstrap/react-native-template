@@ -24,7 +24,8 @@ Quick commands (pnpm):
 High-level architecture (big picture):
 - Expo + expo-router drives the app. File-based routes live in `app/` and are split into public routes and an authenticated `(app)/` group. Layouts (`app/_layout.tsx`, `app/(app)/_layout.tsx`) handle gating.
 - Source root: `src/`
-  - `src/api/` — axios client + React Query hooks (client in `src/api/common/client.ts`)
+  - `src/features/<feature>/` — screens, components, React Query hooks (`api/`) and logic of one feature. Shared folders below must not import from it (ESLint)
+  - `src/api/common/` — axios client and interceptors
   - `src/components/` — shared UI; primitives under `src/components/ui/` (use these, not raw RN primitives)
   - `src/lib/` — env wrapper (`src/lib/env.js`), hooks, providers, stores, test-utils, and utilities
   - `src/lib/stores/` — Zustand stores persisted with MMKV (auth-store, app-store)

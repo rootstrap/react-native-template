@@ -1,9 +1,12 @@
 import React from 'react';
 import { showMessage } from 'react-native-flash-message';
 
-import { useLogin } from '@/api/auth/use-login';
-import { LoginForm, type LoginFormProps } from '@/components/login-form';
 import { FocusAwareStatusBar } from '@/components/ui';
+import { useLogin } from '@/features/auth/api/use-login';
+import {
+  LoginForm,
+  type LoginFormProps,
+} from '@/features/auth/components/login-form';
 
 export default function Login() {
   const { mutate: login, isPending } = useLogin({

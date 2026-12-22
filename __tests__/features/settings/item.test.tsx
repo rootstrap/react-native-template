@@ -1,7 +1,7 @@
 import { Text } from '@/components/ui';
 import { fireEvent, render, screen } from '@/lib/test-utils';
 
-import { Item } from '../../../src/components/settings/item';
+import { Item } from '@/features/settings/components/item';
 
 describe('Item component', () => {
   it('should render with text', async () => {

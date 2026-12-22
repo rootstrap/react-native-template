@@ -1,6 +1,6 @@
 import { render, screen } from '@/lib/test-utils';
 
-import { Cover } from '../../src/components/cover';
+import { Cover } from '@/features/onboarding/components/cover';
 
 const SVG_WIDTH = 100;
 const SVG_HEIGHT = 100;

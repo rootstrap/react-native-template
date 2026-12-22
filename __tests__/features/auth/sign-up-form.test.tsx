@@ -1,4 +1,4 @@
-import { SignUpForm } from '@/components/sign-up-form';
+import { SignUpForm } from '@/features/auth/components/sign-up-form';
 import { cleanup, fireEvent, render, screen } from '@/lib/test-utils';
 
 afterEach(cleanup);

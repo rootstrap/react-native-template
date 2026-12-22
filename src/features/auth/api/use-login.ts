@@ -1,8 +1,7 @@
 import { createMutation } from 'react-query-kit';
 
+import { client } from '@/api/common';
 import { signIn } from '@/lib';
-
-import { client } from '../common';
 
 type Variables = {
   username: string;

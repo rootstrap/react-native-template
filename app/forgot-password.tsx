@@ -2,12 +2,12 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { showMessage } from 'react-native-flash-message';
 
-import { useForgotPassword } from '@/api/auth/use-forgot-password';
+import { FocusAwareStatusBar } from '@/components/ui';
+import { useForgotPassword } from '@/features/auth/api/use-forgot-password';
 import {
   ForgotPasswordForm,
   type FormType as ForgotPasswordFormType,
-} from '@/components/forgot-password-form';
-import { FocusAwareStatusBar } from '@/components/ui';
+} from '@/features/auth/components/forgot-password-form';
 
 export default function ForgotPassword() {
   const { t } = useTranslation();

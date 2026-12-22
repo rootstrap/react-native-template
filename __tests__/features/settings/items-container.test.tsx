@@ -1,7 +1,7 @@
 import { Text } from '@/components/ui';
 import { render, screen } from '@/lib/test-utils';
 
-import { ItemsContainer } from '../../../src/components/settings/items-container';
+import { ItemsContainer } from '@/features/settings/components/items-container';
 
 describe('ItemsContainer component', () => {
   it('should render children', async () => {

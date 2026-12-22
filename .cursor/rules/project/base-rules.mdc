@@ -7,8 +7,9 @@ alwaysApply: false
 
 ## Structure
 - Organize files as:
-  - src/api (axios, react query)
-  - src/app (expo router, screens, navigation)
+  - app (expo router: thin routes and layouts)
+  - src/features/<feature> (api, components, hooks, lib, stores, types.ts of one feature)
+  - src/api/common (axios client, interceptors)
   - src/components (shared components, ui)
   - src/lib (auth, env, hooks, i18n, utils)
   - src/translations

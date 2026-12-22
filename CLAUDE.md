@@ -65,10 +65,10 @@ Authentication gating is handled in layouts — check `app/_layout.tsx` and `app
 
 ```
 src/
-├── api/           # Data fetching: axios client + React Query hooks
-│   ├── common/    # client.ts (axios), interceptors, utils
-│   └── auth/      # Auth-specific query hooks (use-login, use-sign-up, etc.)
-├── components/    # Shared UI
+├── features/      # One folder per feature: auth, feed, onboarding, settings, style-guide
+│   └── <feature>/ # api/ (React Query hooks), components/, hooks/, lib/, stores/, types.ts — only what it needs
+├── api/common/    # Shared axios client, interceptors, utils
+├── components/    # UI shared by more than one feature
 │   └── ui/        # Primitive components: Button, Input, Text, Modal, etc.
 ├── lib/
 │   ├── env.js     # Client env variables (import via @env)
@@ -83,6 +83,13 @@ src/
 └── types/         # Shared TypeScript types
 ```
 
+**Feature rules**
+
+- Code used by one feature stays in that feature. Move it to `src/components` or `src/lib` when a second feature needs it.
+- `src/api`, `src/components` and `src/lib` must not import from `src/features` (enforced by ESLint).
+- No `index.ts` barrels in features: import by full path (`@/features/auth/components/login-form`).
+- `app/` route files stay thin: they render a screen from a feature.
+
 ### State Management
 
 **Zustand** with MMKV persistence for global state:
@@ -94,7 +101,7 @@ Use `createSelectors` wrapper from `@/lib/utils` when defining stores — it gen
 
 ### Data Fetching
 
-Axios client in `src/api/common/client.ts` configured with `Env.API_URL`. React Query hooks live in `src/api/` co-located by domain. Use `npx expo install` to add new dependencies so versions stay SDK-compatible.
+Axios client in `src/api/common/client.ts` configured with `Env.API_URL`. React Query hooks live in the feature that uses them (`src/features/<feature>/api/`). Use `npx expo install` to add new dependencies so versions stay SDK-compatible.
 
 ### Styling
 
@@ -132,7 +139,7 @@ The pre-commit hook blocks direct commits to `main`/`master`, runs `tsc --noemit
 
 ## Testing Patterns
 
-- Test files: `component-name.test.tsx` co-located with source
+- Test files: `component-name.test.tsx` under `__tests__/`, mirroring the source path (`__tests__/features/auth/login-form.test.tsx`)
 - Use `renderWithProviders` from `src/lib/test-utils.ts` instead of bare `render`
 - Skip tests for simple display-only components
 - Jest preset: `jest-expo`; test environment: `jsdom` for web-adjacent tests

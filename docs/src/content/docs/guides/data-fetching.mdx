@@ -22,7 +22,7 @@ While there are numerous options available for fetching data in React and React 
 
 As the starter is designed to save you time and effort, we already have installed react-query and Axios and configured them for you.
 
-The `src/api` folder contains all the fetching logic, with a `common` sub-folder that holds a `client`, `queryClient`, and several utility functions specifically designed to work with `react-query`.
+The `src/api/common` folder contains the shared fetching logic. It holds a `client`, `queryClient`, and several utility functions specifically designed to work with `react-query`.
 
 Because we're using Axios as the client, we can leverage all its advanced features, including interceptors, request cancellation, and more. For additional information on Axios, you can check out their website [here](https://axios-http.com/).
 
@@ -46,19 +46,19 @@ Suppose you're building a blog app and need to add the following features:
 - A Post Screen that shows the details of a single post
 - A Screen to create a new post
 
-To get started, create a new folder named `posts` within `src/api`. This folder will hold all the post-related logic. You can apply this same concept to any other entities, such as users, within your application.
+To get started, create a new folder named `src/features/posts/api`. This folder will hold the queries and mutations of the posts feature. You can apply this same concept to any other entities, such as users, within your application.
 
 ### Login Screen
 
 Here are the steps to create the `useLogin` hook:
 
-1. Inside the `src/api/auth` folder, create a new file called `use-login.ts`.
+1. Inside the `src/features/auth/api` folder, create a new file called `use-login.ts`.
 2. Define the type for your `Response` and `Variables` if required, to ensure that you receive the correct data from the server.
 3. Use the `createQuery` function from `react-query-kit` library to create a query hook that will fetch the data from the server. We'll name it `useLogin` hook.
 
 Below is the complete code for the use-login.ts file:
 
-<CodeBlock file="src/api/auth/use-login.ts" />
+<CodeBlock file="src/features/auth/api/use-login.ts" />
 
 the `createQuery` function accept an object with the following: `queryKey`, `fetcher` and `options`. Since we migrated to the latest version of `react-query-kit`, the `queryFn` property is replaced with `fetcher` and the `queryKey` structure is simplified. Read more about (createQuery)[https://github.com/liaoliao666/react-query-kit#createQuery]
 

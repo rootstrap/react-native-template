@@ -1,4 +1,4 @@
-import { Typography } from '@/components/typography';
+import { Typography } from '@/features/style-guide/components/typography';
 import { render, screen } from '@/lib/test-utils';
 
 describe('Typography component', () => {

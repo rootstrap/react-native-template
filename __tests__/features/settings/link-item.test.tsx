@@ -1,7 +1,7 @@
 import React from 'react';
 import { Linking, Platform } from 'react-native';
 
-import { LinkItem } from '@/components/settings/link-item';
+import { LinkItem } from '@/features/settings/components/link-item';
 import { fireEvent, render, screen, waitFor } from '@/lib/test-utils';
 
 describe('LinkItem', () => {

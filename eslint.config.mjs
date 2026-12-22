@@ -145,6 +145,14 @@ export default defineConfig([
     },
   },
   {
+    // Shared code must not depend on a feature; move what it needs out instead.
+    files: ['src/api/**', 'src/components/**', 'src/lib/**'],
+    ignores: ['**/*.json'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: ['**/features/**'] }],
+    },
+  },
+  {
     files: ['src/translations/*.json'],
     plugins: { 'i18n-json': i18nJsonPlugin },
     processor: {

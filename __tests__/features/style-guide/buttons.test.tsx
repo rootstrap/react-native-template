@@ -1,4 +1,4 @@
-import { Buttons } from '@/components/buttons';
+import { Buttons } from '@/features/style-guide/components/buttons';
 import { render, screen } from '@/lib/test-utils';
 
 describe('Buttons component', () => {

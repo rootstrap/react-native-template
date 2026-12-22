@@ -1,4 +1,4 @@
-import { Inputs } from '@/components/inputs';
+import { Inputs } from '@/features/style-guide/components/inputs';
 import { fireEvent, render, screen } from '@/lib/test-utils';
 
 async function renderInputsComponent() {

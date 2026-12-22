@@ -1,6 +1,6 @@
 import { createMutation } from 'react-query-kit';
 
-import { client } from '../common';
+import { client } from '@/api/common';
 
 type Variables = {
   password: string;

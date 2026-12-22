@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@/lib/test-utils';
 
-import { LoginForm } from '../../src/components/login-form';
+import { LoginForm } from '@/features/auth/components/login-form';
 
 afterEach(cleanup);
 

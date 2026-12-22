@@ -1,10 +1,10 @@
 import React from 'react';
 import { showMessage } from 'react-native-flash-message';
 
-import { useSignUp } from '@/api/auth/use-sign-up';
-import type { SignUpFormProps } from '@/components/sign-up-form';
-import { SignUpForm } from '@/components/sign-up-form';
 import { FocusAwareStatusBar } from '@/components/ui';
+import { useSignUp } from '@/features/auth/api/use-sign-up';
+import type { SignUpFormProps } from '@/features/auth/components/sign-up-form';
+import { SignUpForm } from '@/features/auth/components/sign-up-form';
 
 export default function SignIn() {
   const { mutate: signUp, isPending } = useSignUp({
