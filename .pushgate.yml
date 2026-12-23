@@ -223,6 +223,10 @@ plugins: {}
 # Ignore paths
 # =============================================================================
 # Files and patterns excluded from tool checks and AI review.
+# Patterns follow .gitignore syntax and apply globally: ignored files do not
+# count toward policies.diff_size.max_changed_lines or ai.max_changed_lines,
+# are not checked by policies.forbidden_paths, and are not passed to
+# {changed_files} tools (eslint) or the AI review.
 ignore_paths:
   - '*.lock'
   - package-lock.json
@@ -235,3 +239,20 @@ ignore_paths:
   - coverage/**
   - tmp/**
   - log/**
+  # Test files (Jest unit tests and Maestro E2E flows) are excluded so tests
+  # do not count toward the changed-line limits above. Trade-off: they skip
+  # the per-file eslint tool and the AI review. Jest tests are still
+  # type-checked and run by the `run: always` tools, but `pnpm lint` does not
+  # lint `__tests__/` (ignored in eslint.config.mjs), and Maestro flows are
+  # only checked by `pnpm e2e-test`, which no pre-push tool runs.
+  # Patterns match test sources by extension (not whole directories), so a
+  # stray .env / *.pem / secrets file under these folders is still caught by
+  # policies.forbidden_paths.
+  - __tests__/**/*.ts
+  - __tests__/**/*.tsx
+  - '*.test.ts'
+  - '*.test.tsx'
+  - '*.spec.ts'
+  - '*.spec.tsx'
+  - .maestro/**/*.yaml
+  - .maestro/**/*.yml
