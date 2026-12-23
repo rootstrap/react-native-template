@@ -9,4 +9,5 @@ tags:
 - runFlow:
     when:
       visible: Sign In
-    file: login.yaml
+    file: submit-login.yaml
+- runFlow: dismiss-password-prompt.yaml

@@ -34,6 +34,34 @@ runs:
     - name: Setup Gradle
       uses: gradle/gradle-build-action@v2
 
+    # The NDK version comes from `ndkVersion` in React Native's version catalog (react-native/gradle/libs.versions.toml),
+    # which the Expo Gradle plugin uses for the app. The runner image does not always ship that exact version, and when
+    # it is missing Gradle downloads it once while configuring the project and fails the build if the download breaks.
+    # Installing it here first, with retries, keeps a flaky download from failing the build.
+    - name: Install Android NDK
+      shell: bash
+      run: |
+        VERSION_CATALOG="$(node --print "require('path').join(require('path').dirname(require.resolve('react-native/package.json')), 'gradle/libs.versions.toml')")"
+        NDK_VERSION="$(sed -nE 's/^ndkVersion[[:space:]]*=[[:space:]]*"([0-9.]+)".*/\1/p' "$VERSION_CATALOG" 2> /dev/null || true)"
+        if [[ -z "$NDK_VERSION" ]]; then
+          echo "Could not read ndkVersion from $VERSION_CATALOG" >&2
+          exit 1
+        fi
+        NDK_DIR="$ANDROID_HOME/ndk/$NDK_VERSION"
+        if [[ -f "$NDK_DIR/source.properties" ]]; then
+          echo "NDK $NDK_VERSION is already installed"
+          exit 0
+        fi
+        for attempt in 1 2 3; do
+          echo "Installing NDK $NDK_VERSION (attempt $attempt)"
+          if "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$NDK_VERSION" && [[ -f "$NDK_DIR/source.properties" ]]; then
+            exit 0
+          fi
+          sleep 15
+        done
+        echo "Could not install NDK $NDK_VERSION" >&2
+        exit 1
+
     - name: Generate Test APK
       run: |
         pnpm prebuild:${{ inputs.APP_ENV }}
