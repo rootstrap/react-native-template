@@ -2,8 +2,7 @@ module.exports = function babel(api) {
   api.cache(true);
   return {
     presets: [
-      ['babel-preset-expo', { jsxImportSource: 'nativewind' }],
-      'nativewind/babel',
+      'babel-preset-expo',
     ],
     plugins: [
       [
@@ -12,7 +11,7 @@ module.exports = function babel(api) {
           root: ['./'],
           alias: {
             '@': './src',
-            '@env': './src/lib/env.js',
+            '@env': './env.ts',
           },
           extensions: [
             '.ios.ts',

@@ -1,4 +1,8 @@
+<<<<<<< HEAD:__tests__/components/ui/button.test.tsx
 /* eslint-disable max-lines-per-function */
+=======
+import * as React from 'react';
+>>>>>>> 004452d:src/components/ui/button.test.tsx
 import { Text } from 'react-native';
 
 import { cleanup, render, screen, setup } from '@/lib/test-utils';
@@ -7,32 +11,38 @@ import { Button } from '../../../src/components/ui/button';
 
 afterEach(cleanup);
 
+<<<<<<< HEAD:__tests__/components/ui/button.test.tsx
 describe('Button component ', () => {
   it('should render correctly ', () => {
     render(<Button testID="button" />);
+=======
+describe('button component ', () => {
+  it('should render correctly ', async () => {
+    await render(<Button testID="button" />);
+>>>>>>> 004452d:src/components/ui/button.test.tsx
     expect(screen.getByTestId('button')).toBeOnTheScreen();
   });
-  it('should render correctly if we add explicit child ', () => {
-    render(
+  it('should render correctly if we add explicit child ', async () => {
+    await render(
       <Button testID="button">
         <Text> Custom child </Text>
       </Button>,
     );
     expect(screen.getByText('Custom child')).toBeOnTheScreen();
   });
-  it('should render the label correctly', () => {
-    render(<Button testID="button" label="Submit" />);
+  it('should render the label correctly', async () => {
+    await render(<Button testID="button" label="Submit" />);
     expect(screen.getByTestId('button')).toBeOnTheScreen();
     expect(screen.getByText('Submit')).toBeOnTheScreen();
   });
-  it('should render the loading indicator correctly', () => {
-    render(<Button testID="button" loading={true} />);
+  it('should render the loading indicator correctly', async () => {
+    await render(<Button testID="button" loading={true} />);
     expect(screen.getByTestId('button')).toBeOnTheScreen();
     expect(screen.getByTestId('button-activity-indicator')).toBeOnTheScreen();
   });
   it('should call onClick handler when clicked', async () => {
     const onClick = jest.fn();
-    const { user } = setup(
+    const { user } = await setup(
       <Button testID="button" label="Click the button" onPress={onClick} />,
     );
     expect(screen.getByTestId('button')).toBeOnTheScreen();
@@ -41,7 +51,7 @@ describe('Button component ', () => {
   });
   it('should be disabled when loading', async () => {
     const onClick = jest.fn();
-    const { user } = setup(
+    const { user } = await setup(
       <Button
         testID="button"
         loading={true}
@@ -55,13 +65,13 @@ describe('Button component ', () => {
     await user.press(screen.getByTestId('button'));
     expect(onClick).toHaveBeenCalledTimes(0);
   });
-  it('should be disabled when disabled prop is true', () => {
-    render(<Button testID="button" disabled={true} />);
+  it('should be disabled when disabled prop is true', async () => {
+    await render(<Button testID="button" disabled={true} />);
     expect(screen.getByTestId('button')).toBeDisabled();
   });
   it("shouldn't call onClick when disabled", async () => {
     const onClick = jest.fn();
-    const { user } = setup(
+    const { user } = await setup(
       <Button
         testID="button"
         label="Click the button"
@@ -77,8 +87,8 @@ describe('Button component ', () => {
 
     expect(onClick).toHaveBeenCalledTimes(0);
   });
-  it('should apply correct styles based on size prop', () => {
-    render(<Button testID="button" size="lg" />);
+  it('should apply correct styles based on size prop', async () => {
+    await render(<Button testID="button" size="lg" />);
     const button = screen.getByTestId('button');
     // TODO: should be fixed to use haveStyle instead of comparing the class name
     const expectedStyle =
@@ -86,8 +96,8 @@ describe('Button component ', () => {
     const receivedStyle = button.props.children[0].props.className;
     expect(receivedStyle).toContain(expectedStyle);
   });
-  it('should apply correct styles for label when variant is secondary', () => {
-    render(<Button testID="button" variant="secondary" label="Submit" />);
+  it('should apply correct styles for label when variant is secondary', async () => {
+    await render(<Button testID="button" variant="secondary" label="Submit" />);
     const button = screen.getByTestId('button');
 
     const expectedStyle =
@@ -95,8 +105,8 @@ describe('Button component ', () => {
     const receivedStyle = button.props.children[0].props.className;
     expect(receivedStyle).toContain(expectedStyle);
   });
-  it('should apply correct styles for label when is disabled', () => {
-    render(<Button testID="button" label="Submit" disabled />);
+  it('should apply correct styles for label when is disabled', async () => {
+    await render(<Button testID="button" label="Submit" disabled />);
     const button = screen.getByTestId('button');
 
     const expectedStyle =

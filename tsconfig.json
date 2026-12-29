@@ -1,15 +1,40 @@
 {
   "extends": "expo/tsconfig.base",
   "compilerOptions": {
+<<<<<<< HEAD
     "strict": true,
     "types": ["jest", "node"],
+=======
+>>>>>>> 004452d
     "paths": {
-      "@/*": ["./src/*"],
-      "@env": ["./src/lib/env.js"]
+      "@/*": [
+        "./src/*"
+      ],
+      "@env": [
+        "./env.ts"
+      ]
     },
+<<<<<<< HEAD
     "esModuleInterop": true,
     "checkJs": true
   },
+=======
+    "checkJs": true,
+    "strict": true,
+    "esModuleInterop": true,
+    "types": [
+      "jest",
+      "node"
+    ]
+  },
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    ".expo/types/**/*.ts",
+    "expo-env.d.ts",
+    "env.ts"
+  ],
+>>>>>>> 004452d
   "exclude": [
     "node_modules",
     "babel.config.js",

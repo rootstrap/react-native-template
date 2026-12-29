@@ -66,7 +66,7 @@ type LabelProps = {
 
 function Label({ text, testID, className = '' }: Readonly<LabelProps>) {
   return (
-    <Text testID={testID} className={` ${className} pl-2`}>
+    <Text testID={testID} className={`${className} pl-2`}>
       {text}
     </Text>
   );
@@ -162,7 +162,11 @@ export function RadioIcon({ checked }: Readonly<IconProps>) {
       transition={{ borderColor: { duration: 100, type: 'timing' } }}
     >
       <MotiView
+<<<<<<< HEAD
         className={`size-[10px] rounded-[10px] ${checked ? 'bg-primary-300' : ''} `}
+=======
+        className={`size-[10px] rounded-[10px] ${checked && 'bg-primary-300'}`}
+>>>>>>> 004452d
         from={{ opacity: 0 }}
         animate={{ opacity: checked ? 1 : 0 }}
         transition={{ opacity: { duration: 50, type: 'timing' } }}

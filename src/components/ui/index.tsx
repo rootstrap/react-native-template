@@ -1,5 +1,6 @@
-import { cssInterop } from 'nativewind';
+/* eslint-disable react-refresh/only-export-components */
 import Svg from 'react-native-svg';
+import { withUniwind } from 'uniwind';
 
 export * from './button';
 export * from './checkbox';
@@ -10,6 +11,7 @@ export * from './input';
 export * from './list';
 export * from './modal';
 export * from './progress-bar';
+export * from './screen-content';
 export * from './select';
 export * from './text';
 export * from './utils';
@@ -24,9 +26,5 @@ export {
 } from 'react-native';
 export { SafeAreaView } from 'react-native-safe-area-context';
 
-// Apply cssInterop to Svg to resolve className string into style
-cssInterop(Svg, {
-  className: {
-    target: 'style',
-  },
-});
+// Apply withUniwind to Svg to add className support
+export const StyledSvg = withUniwind(Svg);

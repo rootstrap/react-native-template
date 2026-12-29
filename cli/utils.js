@@ -43,9 +43,15 @@ const showMoreDetails = (projectName) => {
     'Your project is ready to go! \n\n\n',
     '🚀 To get started, run the following commands: \n\n',
     `   \`cd ${projectName}\` \n`,
+<<<<<<< HEAD
     '   iOS     :  `pnpm ios` \n',
     '   Android :  `pnpm android` \n\n',
     '📚 Template Documentation: https://rootstrap.github.io/react-native-template'
+=======
+    '   IOS     :  `bun run ios` \n',
+    '   Android :  `bun run android` \n\n',
+    '📚 Starter Documentation: https://starter.obytes.com'
+>>>>>>> 004452d
   );
 };
 

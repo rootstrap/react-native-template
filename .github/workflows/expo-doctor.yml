@@ -3,12 +3,17 @@
 
 # ✍️ Description:
 # This workflow runs the expo doctor command to check if your project dependencies are aligned with the expo sdk version you are using.
+<<<<<<< HEAD
 # Can be triggered manually from the Actions tab in your project, and also runs once a week on a schedule.
 # Runs Also on pull requests and pushes to the main/master branch, but only if the `package.json` or `pnpm-lock.yaml` files have been changed.
 # When expo doctor fails on the default branch outside of a pull request (push, schedule or manual run), a second job runs
 # `expo install --fix` on the default branch and opens (or updates) a pull request with the aligned dependencies, so they can be reviewed and merged.
 # Note: pull requests opened with the default GITHUB_TOKEN do not trigger other workflows; close and reopen the pull request to run the checks.
 # Note: "Allow GitHub Actions to create and approve pull requests" must be enabled in the repository settings (Settings > Actions > General).
+=======
+# Can be triggered manually from the Actions tab in your project.
+# Runs Also on pull requests and pushes to the main/master branch, but only if the `package.json` or `bun.lock` files have been changed.
+>>>>>>> 004452d
 
 # 🚨 GITHUB SECRETS REQUIRED: NONE
 
@@ -21,14 +26,18 @@ on:
       - master
     paths:
       - package.json
-      - pnpm-lock.yaml
+      - bun.lock
   pull_request:
     paths:
       - package.json
+<<<<<<< HEAD
       - pnpm-lock.yaml
   schedule:
     - cron: '0 9 * * 1' # Every Monday at 09:00 UTC
   workflow_dispatch:
+=======
+      - bun.lock
+>>>>>>> 004452d
 
 permissions:
   contents: read
@@ -48,9 +57,15 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: 📦 Setup Node + PNPM + install deps
-        uses: ./.github/actions/setup-node-pnpm-install
+      - name: 📦 Setup Node + Bun + install deps
+        uses: ./.github/actions/setup-node-bun-install
 
+<<<<<<< HEAD
+=======
+      - name: Run prebuild
+        run: bun run prebuild
+
+>>>>>>> 004452d
       - name: 🚑 Run Doctor Checks
         run: |
           chmod +x .github/scripts/expo-doctor.sh

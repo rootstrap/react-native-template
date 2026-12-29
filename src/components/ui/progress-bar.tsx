@@ -37,6 +37,7 @@ export const ProgressBar = forwardRef<ProgressBarRef, Props>(
       width: `${progress.value}%`,
       backgroundColor: '#000',
       height: 2,
+<<<<<<< HEAD
     }));
     return (
       <View
@@ -48,3 +49,13 @@ export const ProgressBar = forwardRef<ProgressBarRef, Props>(
     );
   },
 );
+=======
+    };
+  });
+  return (
+    <View className={twMerge(`bg-[#EAEAEA]`, className)}>
+      <Animated.View style={style} />
+    </View>
+  );
+}
+>>>>>>> 004452d

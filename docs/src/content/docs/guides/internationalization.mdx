@@ -54,12 +54,13 @@ export const Foo = () => {
 };
 ```
 
-- `useSetLanguage` hook: to change the current language. This hook returns the selected language and a function to change the language.
+- `useSelectedLanguage` hook: to change the current language. This hook returns the selected language and a function to change the language.
 
-Additionally, the `useSetLanguage` hook will save the selected language in device storage using `MMKV` and will be used as the default language when the app is opened again As well as adding some extra config for RTL languages while updating the selected language.
+Additionally, the `useSelectedLanguage` hook will save the selected language in device storage using `MMKV` and will be used as the default language when the app is opened again As well as adding some extra config for RTL languages while updating the selected language.
 
 <CodeBlock file="src/lib/i18n/utils.tsx" />
 
+<<<<<<< HEAD
 ## Following the OS language
 
 When no language has been selected in the app, the app uses the OS language. The `useSyncLanguageWithOS` hook, mounted once in `src/app/_layout.tsx`, reads the OS language again every time the app comes back to the foreground and updates the current language if the user changed it in the device settings. Once a language is selected in the app, it always takes precedence over the OS language.
@@ -67,6 +68,26 @@ When no language has been selected in the app, the app uses the OS language. The
 :::note
 The RTL layout direction is only applied at startup, so switching between LTR and RTL OS languages while the app is running takes effect after the app is restarted.
 :::
+=======
+- `translate` function: for text outside the `Text` component, such as input labels, screen titles and validation messages.
+
+```tsx
+import { translate } from '@/lib/i18n';
+
+<Input label={translate('login.email')} />;
+```
+
+Changing the language reloads the app, so it is safe to call `translate` in a Zod schema defined outside a component.
+
+## Right-to-left languages
+
+The layout mirrors automatically when the selected language is right-to-left. Keep these points in mind:
+
+- React Native swaps left and right styles in RTL, so `pl-2` adds padding on the right in Arabic.
+- Safe area insets describe the physical screen and are not swapped. The `px-safe` and `p-safe` classes handle this for you. See [Safe areas on every side](/ui-and-theme/wide-screens/#safe-areas-on-every-side).
+- Native tabs on iOS follow the device language instead of the app language. The tabs layout passes the app's direction to them through `unstable_nativeProps`.
+- Icons that show a direction, like arrows, need to be flipped. See `src/components/ui/icons/arrow-right.tsx`.
+>>>>>>> 004452d
 
 ## Robust translation
 

@@ -1,4 +1,9 @@
+<<<<<<< HEAD
 import type { TextProps } from 'react-native';
+=======
+/* eslint-disable better-tailwindcss/no-unknown-classes */
+import type { TextProps, TextStyle } from 'react-native';
+>>>>>>> 004452d
 import type { TxKeyPath } from '@/lib/i18n';
 import { useMemo } from 'react';
 import { I18nManager, Text as NNText, StyleSheet } from 'react-native';
@@ -21,7 +26,7 @@ export function Text({
   const textStyle = useMemo(
     () =>
       twMerge(
-        'text-base text-black  dark:text-white  font-inter font-normal',
+        'font-inter text-base font-normal text-black dark:text-white',
         className,
       ),
     [className],

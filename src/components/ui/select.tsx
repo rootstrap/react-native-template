@@ -1,21 +1,24 @@
-/* eslint-disable max-lines-per-function */
+/* eslint-disable better-tailwindcss/no-unknown-classes */
 import type { BottomSheetModal } from '@gorhom/bottom-sheet';
-import type { FieldValues } from 'react-hook-form';
 import type { PressableProps } from 'react-native';
 import type { SvgProps } from 'react-native-svg';
-import type { InputControllerType } from './input';
 import {
   BottomSheetFlatList,
 
 } from '@gorhom/bottom-sheet';
 import { FlashList } from '@shopify/flash-list';
+<<<<<<< HEAD
 import { useColorScheme } from 'nativewind';
 import { forwardRef, memo, useCallback, useMemo } from 'react';
 import { useController } from 'react-hook-form';
+=======
+import * as React from 'react';
+>>>>>>> 004452d
 import { Platform, Pressable, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-
 import { tv } from 'tailwind-variants';
+
+import { useUniwind } from 'uniwind';
 import colors from '@/components/ui/colors';
 
 import { CaretDown } from '@/components/ui/icons';
@@ -27,7 +30,7 @@ const selectTv = tv({
     container: 'mb-4',
     label: 'text-grey-100 mb-1 text-lg dark:text-neutral-100',
     input:
-      'border-grey-50 mt-0 flex-row items-center justify-center rounded-xl border-[0.5px] p-3  dark:border-neutral-500 dark:bg-neutral-800',
+      'border-grey-50 mt-0 flex-row items-center justify-center rounded-xl border-[0.5px] p-3 dark:border-neutral-500 dark:bg-neutral-800',
     inputValue: 'dark:text-neutral-100',
   },
 
@@ -71,6 +74,7 @@ function keyExtractor(item: OptionType) {
   return `select-item-${item.value}`;
 }
 
+<<<<<<< HEAD
 export const Options = forwardRef<BottomSheetModal, OptionsProps>(
   ({ options, onSelect, value, testID }, ref) => {
     const HEIGHT_MARGIN = 100;
@@ -79,6 +83,13 @@ export const Options = forwardRef<BottomSheetModal, OptionsProps>(
     const snapPoints = useMemo(() => [height], [height]);
     const { colorScheme } = useColorScheme();
     const isDark = colorScheme === 'dark';
+=======
+export function Options({ ref, options, onSelect, value, testID }: OptionsProps & { ref?: React.RefObject<BottomSheetModal | null> }) {
+  const height = options.length * 70 + 100;
+  const snapPoints = React.useMemo(() => [height], [height]);
+  const { theme } = useUniwind();
+  const isDark = theme === 'dark';
+>>>>>>> 004452d
 
     const renderSelectItem = useCallback(
       ({ item }: { item: OptionType }) => (
@@ -93,6 +104,7 @@ export const Options = forwardRef<BottomSheetModal, OptionsProps>(
       [onSelect, value, testID],
     );
 
+<<<<<<< HEAD
     return (
       <Modal
         ref={ref}
@@ -112,6 +124,26 @@ export const Options = forwardRef<BottomSheetModal, OptionsProps>(
     );
   },
 );
+=======
+  return (
+    <Modal
+      ref={ref}
+      index={0}
+      snapPoints={snapPoints}
+      backgroundStyle={{
+        backgroundColor: isDark ? colors.neutral[800] : colors.white,
+      }}
+    >
+      <List
+        data={options}
+        keyExtractor={keyExtractor}
+        renderItem={renderSelectItem}
+        testID={testID ? `${testID}-modal` : undefined}
+      />
+    </Modal>
+  );
+}
+>>>>>>> 004452d
 
 const Option = memo(
   ({
@@ -121,6 +153,7 @@ const Option = memo(
   }: PressableProps & {
     selected?: boolean;
     label: string;
+<<<<<<< HEAD
   }) => (
     <Pressable
       className="flex-row items-center border-b border-neutral-300 bg-white px-3 py-2 dark:border-neutral-700 dark:bg-neutral-800"
@@ -130,6 +163,19 @@ const Option = memo(
       {selected && <Check />}
     </Pressable>
   ),
+=======
+  }) => {
+    return (
+      <Pressable
+        className="flex-row items-center border-b border-neutral-300 bg-white px-3 py-2 dark:border-neutral-700 dark:bg-neutral-800"
+        {...props}
+      >
+        <Text className="flex-1 dark:text-neutral-100">{label}</Text>
+        {selected && <Check />}
+      </Pressable>
+    );
+  },
+>>>>>>> 004452d
 );
 
 export type SelectProps = {
@@ -142,7 +188,10 @@ export type SelectProps = {
   placeholder?: string;
   testID?: string;
 };
+<<<<<<< HEAD
 type ControlledSelectProps<T extends FieldValues> = SelectProps & InputControllerType<T>;
+=======
+>>>>>>> 004452d
 
 export function Select(props: Readonly<SelectProps>) {
   const {
@@ -223,6 +272,7 @@ export function Select(props: Readonly<SelectProps>) {
   );
 }
 
+<<<<<<< HEAD
 // only used with react-hook-form
 export function ControlledSelect<T extends FieldValues>(
   props: Readonly<ControlledSelectProps<T>>,
@@ -248,6 +298,9 @@ export function ControlledSelect<T extends FieldValues>(
 }
 
 function Check({ ...props }: Readonly<SvgProps>) {
+=======
+function Check({ ...props }: SvgProps) {
+>>>>>>> 004452d
   return (
     <Svg
       width={25}

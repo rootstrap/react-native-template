@@ -10,14 +10,17 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/starlight": "^0.31.1",
+    "@astrojs/starlight": "^0.37.6",
     "@expressive-code/plugin-collapsible-sections": "^0.33.4",
     "@expressive-code/plugin-line-numbers": "^0.33.4",
     "@fontsource/ibm-plex-mono": "^5.0.8",
     "@fontsource/ibm-plex-serif": "^5.0.8",
-    "astro": "^5.1.10",
+    "astro": "^5.17.1",
     "hast-util-to-html": "^9.0.0",
+<<<<<<< HEAD
     "sharp": "^0.34.3",
+=======
+>>>>>>> 004452d
     "starlight-llms-txt": "^0.4.0"
   }
 }

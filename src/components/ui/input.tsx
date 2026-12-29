@@ -1,11 +1,7 @@
-import type {
-  Control,
-  FieldValues,
-  Path,
-  RegisterOptions,
-} from 'react-hook-form';
-import type { TextInputProps } from 'react-native';
+/* eslint-disable better-tailwindcss/no-unknown-classes */
+import type { TextInputInstance, TextInputProps } from 'react-native';
 import * as React from 'react';
+<<<<<<< HEAD
 import { forwardRef, useCallback, useMemo, useState } from 'react';
 import { useController } from 'react-hook-form';
 import {
@@ -14,6 +10,9 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
+=======
+import { I18nManager, TextInput as NTextInput, StyleSheet, View } from 'react-native';
+>>>>>>> 004452d
 import { tv } from 'tailwind-variants';
 
 import colors from './colors';
@@ -24,7 +23,7 @@ const inputTv = tv({
     container: 'mb-2',
     label: 'text-grey-100 mb-1 text-lg dark:text-neutral-100',
     input:
-      'mt-0 rounded-xl border-[0.5px] border-neutral-300 bg-neutral-100 px-4 py-3 font-inter text-base  font-medium leading-5 dark:border-neutral-700 dark:bg-neutral-800 dark:text-white',
+      'font-inter mt-0 rounded-xl border-[0.5px] border-neutral-300 bg-neutral-100 px-4 py-3 text-base/5 font-medium dark:border-neutral-700 dark:bg-neutral-800 dark:text-white',
   },
 
   variants: {
@@ -58,6 +57,7 @@ export type NInputProps = {
   error?: string;
 } & TextInputProps;
 
+<<<<<<< HEAD
 type TRule<T extends FieldValues>
   = | Omit<
     RegisterOptions<T>,
@@ -88,7 +88,33 @@ export const Input = forwardRef<React.ComponentRef<typeof NTextInput>, NInputPro
         disabled: Boolean(props.disabled),
       }),
     [error, isFocussed, props.disabled],
+=======
+export function Input({ ref, ...props }: NInputProps & { ref?: React.Ref<TextInputInstance> }) {
+  const { label, error, testID, onBlur: onBlurProp, onFocus: onFocusProp, ...inputProps } = props;
+  const [isFocussed, setIsFocussed] = React.useState(false);
+
+  const onBlur = React.useCallback(
+    (e: any) => {
+      setIsFocussed(false);
+      onBlurProp?.(e);
+    },
+    [onBlurProp],
+>>>>>>> 004452d
   );
+
+  const onFocus = React.useCallback(
+    (e: any) => {
+      setIsFocussed(true);
+      onFocusProp?.(e);
+    },
+    [onFocusProp],
+  );
+
+  const styles = inputTv({
+    error: Boolean(error),
+    focused: isFocussed,
+    disabled: Boolean(props.disabled),
+  });
 
   return (
     <View className={styles.container()}>
@@ -124,6 +150,7 @@ export const Input = forwardRef<React.ComponentRef<typeof NTextInput>, NInputPro
       )}
     </View>
   );
+<<<<<<< HEAD
 });
 
 // only used with react-hook-form
@@ -143,4 +170,6 @@ export function ControlledInput<T extends FieldValues>(
       error={fieldState.error?.message}
     />
   );
+=======
+>>>>>>> 004452d
 }

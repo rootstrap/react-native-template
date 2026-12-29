@@ -21,6 +21,7 @@ const hasGitIdentity = async (options) => {
   return Boolean(name.trim() && email.trim());
 };
 
+<<<<<<< HEAD
 // Branches can only be created once a commit exists, so the initial commit
 // happens before renaming the current branch and branching off it.
 const initializeProjectRepository = async (projectName) => {
@@ -47,8 +48,13 @@ const installDependencies = async (projectName) => {
   const escapedProjectName = escapeShellArg(projectName);
   await runCommand(`cd ${escapedProjectName} && pnpm install`, {
     loading: 'Installing project dependencies',
+=======
+const installDeps = async (projectName) => {
+  await runCommand(`cd ${projectName} && bun install`, {
+    loading: 'Installing  project dependencies',
+>>>>>>> 004452d
     success: 'Dependencies installed',
-    error: 'Failed to install dependencies, Make sure you have pnpm installed',
+    error: 'Failed to install dependencies, Make sure you have bun installed: https://bun.sh/docs/installation',
   });
 };
 
@@ -104,6 +110,7 @@ const updatePackageJson = (projectName) => {
   fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 });
 };
 
+<<<<<<< HEAD
 const updateProjectConfig = (projectName) => {
   projectFilesManager.replaceFilesContent([
     {
@@ -134,6 +141,17 @@ const updateProjectConfig = (projectName) => {
     },
   ]);
 };
+=======
+const updateProjectConfig = async (projectName) => {
+  const configPath = path.join(process.cwd(), `${projectName}/env.ts`);
+  const contents = fs.readFileSync(configPath, {
+    encoding: 'utf-8',
+  });
+  const replaced = contents
+    .replace(/ObytesApp/gi, projectName)
+    .replace(/com.obytes/gi, `com.${projectName.toLowerCase()}`)
+    .replace(/obytes/gi, 'expo-owner');
+>>>>>>> 004452d
 
 const updateGitHubWorkflows = (projectName) => {
   // Update useful workflows

@@ -28,10 +28,14 @@ import {
 } from 'react-native-keyboard-controller';
 import Reanimated from 'react-native-reanimated';
 
+<<<<<<< HEAD
 const AnimatedScrollView
   = Reanimated.createAnimatedComponent(
     KeyboardAwareScrollView,
   );
+=======
+const AnimatedScrollView = Reanimated.createAnimatedComponent(KeyboardAwareScrollView);
+>>>>>>> 004452d
 const BottomSheetScrollViewComponent = createBottomSheetScrollableComponent<
   BottomSheetScrollViewMethods,
   BottomSheetScrollViewProps
