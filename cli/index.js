@@ -29,6 +29,7 @@ const createRootstrapApp = async () => {
   // setup the project
   await setupProject(projectName);
 
+<<<<<<< HEAD
   // install project dependencies using pnpm
   await installDependencies(projectName);
 
@@ -37,6 +38,10 @@ const createRootstrapApp = async () => {
 
   // install Pushgate hook (best-effort)
   await installPushgate(projectName);
+=======
+  // install project dependencies using bun
+  await installDeps(projectName);
+>>>>>>> 004452d
 
   // show instructions to run the project + link to the documentation
   showMoreDetails(projectName);

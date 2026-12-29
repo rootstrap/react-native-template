@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 /**
  * Modal
  * Dependencies:
@@ -89,6 +90,7 @@ export const Modal = forwardRef(
       () => modal.ref.current as BottomSheetModal,
     );
 
+<<<<<<< HEAD
     const renderHandleComponent = useCallback(
       () => (
         <>
@@ -98,6 +100,17 @@ export const Modal = forwardRef(
       ),
       [title, modal.dismiss],
     );
+=======
+  const renderHandleComponent = React.useCallback(
+    () => (
+      <>
+        <View className="mt-2 mb-8 h-1 w-12 self-center rounded-lg bg-gray-400 dark:bg-gray-700" />
+        <ModalHeader title={title} dismiss={modal.dismiss} />
+      </>
+    ),
+    [title, modal.dismiss],
+  );
+>>>>>>> 004452d
 
     return (
       <BottomSheetModal
@@ -162,6 +175,7 @@ function getDetachedProps(detached: boolean) {
  * ModalHeader
  */
 
+<<<<<<< HEAD
 const ModalHeader = memo(({ title, dismiss }: ModalHeaderProps) => (
   <>
     {title !== undefined && (
@@ -171,6 +185,19 @@ const ModalHeader = memo(({ title, dismiss }: ModalHeaderProps) => (
           <Text className="text-center text-[16px] font-bold text-[#26313D] dark:text-white">
             {title}
           </Text>
+=======
+const ModalHeader = React.memo(({ title, dismiss }: ModalHeaderProps) => {
+  return (
+    <>
+      {title && (
+        <View className="flex-row px-2 py-4">
+          <View className="size-6" />
+          <View className="flex-1">
+            <Text className="text-center text-[16px] font-bold text-[#26313D] dark:text-white">
+              {title}
+            </Text>
+          </View>
+>>>>>>> 004452d
         </View>
       </View>
     )}
@@ -182,7 +209,7 @@ function CloseButton({ close }: Readonly<{ close: () => void }>) {
   return (
     <Pressable
       onPress={close}
-      className="absolute right-3 top-3 size-[24px] items-center justify-center "
+      className="absolute top-3 right-3 size-6 items-center justify-center"
       hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
       accessibilityLabel="close modal"
       accessibilityRole="button"

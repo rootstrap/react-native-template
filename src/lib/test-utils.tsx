@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import type { RenderOptions } from '@testing-library/react-native';
 
 import type { ReactElement } from 'react';
@@ -16,11 +17,17 @@ const noAnalyticsProviders: ReadonlyArray<AnalyticsProviderAdapter> = [];
 
 function createAppWrapper() {
   return ({ children }: { children: React.ReactNode }) => (
+<<<<<<< HEAD
     <AnalyticsProvider providers={noAnalyticsProviders}>
       <BottomSheetModalProvider>
         {children}
       </BottomSheetModalProvider>
     </AnalyticsProvider>
+=======
+    <BottomSheetModalProvider>
+      {children}
+    </BottomSheetModalProvider>
+>>>>>>> 004452d
   );
 }
 
@@ -30,11 +37,11 @@ function customRender(ui: ReactElement, options?: Omit<RenderOptions, 'wrapper'>
 }
 
 // use this if you want to test user events
-export function setup(ui: ReactElement, options?: Omit<RenderOptions, 'wrapper'>) {
+export async function setup(ui: ReactElement, options?: Omit<RenderOptions, 'wrapper'>) {
   const Wrapper = createAppWrapper();
   return {
     user: userEvent.setup(),
-    ...render(ui, { wrapper: Wrapper, ...options }),
+    ...(await render(ui, { wrapper: Wrapper, ...options })),
   };
 }
 

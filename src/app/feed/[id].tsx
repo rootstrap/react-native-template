@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { Stack, useLocalSearchParams } from 'expo-router';
 
 import { FocusAwareStatusBar, ScrollView, Text } from '@/components/ui';
@@ -18,3 +19,6 @@ export default function Post() {
     </ScrollView>
   );
 }
+=======
+export { PostDetailScreen as default } from '@/features/feed/post-detail-screen';
+>>>>>>> 004452d

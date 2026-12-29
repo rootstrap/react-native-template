@@ -42,16 +42,16 @@ A simple npm script that run np package that helps us to manage the version of t
 {
   "scripts": {
     "app-release": "cross-env SKIP_BRANCH_PROTECTION=true np --no-publish --no-cleanup --no-release-draft",
-    "version": "pnpm run prebuild && git add ."
+    "version": "bun run prebuild && git add ."
   }
 }
 ```
 
-If you run `pnpm run app-release`, it will ask you to choose the type of release (major, minor, patch). based on the type of release, it will update the version inside `package.json`.
+If you run `bun run app-release`, it will ask you to choose the type of release (major, minor, patch). based on the type of release, it will update the version inside `package.json`.
 
 As we use the version from package.json as app version inside `app-config.ts`, we just need to run the prebuild script to update App version inside the `ios` and `android` folders. The prebuild script will be executed automatically using a `version` script inside `package.json` that will handle the task for us. It will also add the changes to the commit that will be pushed to GitHub and create a new tag with the version number.
 
-So technically, we just need to run `pnpm run app-release` and it will handle the rest for us. from updating native app version to pushing a new tag to GitHub.
+So technically, we just need to run `bun run app-release` and it will handle the rest for us. from updating native app version to pushing a new tag to GitHub.
 
 ### GitHub actions and Expo EAS workflows
 
@@ -67,7 +67,81 @@ In conclusion, when you want to release a new QA version, manually execute `new-
 
 ## Setup Release Process to your app
 
+<<<<<<< HEAD
 To setup the release process for your app, you need to follow the steps from our [EAS instructions file](https://github.com/rootstrap/react-native-template/blob/master/EAS.md).
+=======
+To setup the release process to your app, you need to follow these steps:
+
+### Run Build Locally
+
+First, make sure to create an [Expo](expo.dev) account then create a new organization for your project.
+
+When then name of your organization is ready, you need to update the `EXPO_ACCOUNT_OWNER` variable in `env.ts` file with the name of your organization.
+
+**For QA release:**
+
+```bash
+bun run prebuild:preview
+```
+
+The above command will regenerate the iOS and Android folders based on the `preview` configuration.
+
+Then run the following command to build the app using EAS:
+
+:::caution
+You need to be logged in to EAS using `eas login` command before running this command. check [step 1 and 2 from EAS docs](https://docs.expo.dev/build/setup/) for more details.
+:::
+
+```bash
+bun run build:preview:ios
+bun run build:preview:android
+```
+
+The above commands will generate the required credentials for the build and store them in EAS servers so that we can use them later to trigger the build from GitHub actions.
+
+**For production release:**
+
+```bash
+bun run prebuild:production
+bun run build:production:ios
+bun run build:production:android
+```
+
+In case you want to submit the app to the App Store and Google Play, you need to check eas submit configuration and follow the steps from [EAS docs](https://docs.expo.dev/submit/introduction/).
+
+### Setup GitHub Actions
+
+All github workflows are already ready to be used in the starter. You just need to add the required secrets to your GitHub repo:
+
+- GH_TOKEN: A [GitHub personal access token](https://github.com/settings/tokens) with write access to your repo. It is optional: without it, the release workflow falls back to the default `GITHUB_TOKEN`, but tags pushed with that token do not trigger the GitHub release workflow.
+
+- EXPO_TOKEN: Expo token to authenticate with EAS. You can get generate yours [here](https://expo.dev/settings/access-tokens)
+
+### Github action and env variables
+
+For simplicity, we assume that all your environment variables are already added to your `.env` file and have been pushed to your repository.
+
+If you prefer not to push the `.env` file (recommended), you need to add all your environment variables to GitHub secrets. Then, use `create-envfile` action to create the env file on the fly before the prebuild script.
+
+```yaml
+## .github/workflows/eas-build-prod.yml
+
+- name: Create envfile
+  uses: SpicyPizza/create-envfile@v2.0
+  with:
+    envkey_DEBUG: false
+    envkey_SECRET_KEY: ${{ secrets.PRODUCTION_SECRET_KEY }}
+    file_name: .env
+
+- name: ⏱️ EAS Build
+  uses: ./.github/actions/eas-build
+  with:
+    EXPO_PUBLIC_APP_ENV: production
+    EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+```
+
+This action will create a new `.env` file with the `DEBUG` and `SECRET_KEY` variables you added to the action. so make sure to include all your env variables to the action.
+>>>>>>> 004452d
 
 ## Create new release
 

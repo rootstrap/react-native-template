@@ -1,14 +1,21 @@
 import type { TOptions } from 'i18next';
 import type { Language, resources } from './resources';
 import type { RecursiveKeyOf } from './types';
+<<<<<<< HEAD
 import { getLocales } from 'expo-localization';
 import i18n, { changeLanguage as i18nChangeLanguage, t } from 'i18next';
 import memoize from 'lodash.memoize';
 import { useCallback, useEffect } from 'react';
 import { AppState, NativeModules, Platform } from 'react-native';
+=======
+import { reloadAppAsync } from 'expo';
+import i18n from 'i18next';
+import memoize from 'lodash.memoize';
+import { useCallback } from 'react';
+import { I18nManager, Platform } from 'react-native';
+>>>>>>> 004452d
 
 import { useMMKVString } from 'react-native-mmkv';
-import RNRestart from 'react-native-restart';
 import { storage } from '../storage';
 
 type DefaultLocale = typeof resources.en.translation;
@@ -62,12 +69,17 @@ export const translate = memoize(
 export function changeLanguage(lang: Language) {
   void i18nChangeLanguage(lang);
   if (Platform.OS === 'ios' || Platform.OS === 'android') {
+<<<<<<< HEAD
     if (__DEV__) {
       (NativeModules.DevSettings as { reload: () => void }).reload();
     }
     else {
       RNRestart.restart();
     }
+=======
+    // Reload so the RTL/LTR layout direction change takes effect (debug and release builds)
+    reloadAppAsync('Language changed');
+>>>>>>> 004452d
   }
   else if (Platform.OS === 'web') {
     window.location.reload();

@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { useRouter } from 'expo-router';
 
 import { Cover } from '@/components/cover';
@@ -54,3 +55,6 @@ export default function Onboarding() {
     </View>
   );
 }
+=======
+export { OnboardingScreen as default } from '@/features/onboarding/onboarding-screen';
+>>>>>>> 004452d

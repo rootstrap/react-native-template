@@ -2,7 +2,7 @@ import type { SvgProps } from 'react-native-svg';
 import { StyleSheet } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { isRTL } from '@/lib';
+import { isRTL } from '@/lib/i18n';
 
 export function ArrowRight({ color = '#CCC', style, ...props }: Readonly<SvgProps>) {
   return (

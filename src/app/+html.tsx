@@ -1,13 +1,23 @@
+<<<<<<< HEAD
 import type { ReactNode } from 'react';
 import { ScrollViewStyleReset } from 'expo-router/html';
+=======
+import { ScrollViewStyleReset, useServerDocumentContext } from 'expo-router/html';
+>>>>>>> 004452d
 
 // This file is web-only and used to configure the root HTML for every
 // web page during static rendering.
 // The contents of this function only run in Node.js environments and
 // do not have access to the DOM or browser APIs.
+<<<<<<< HEAD
 export default function Root({ children }: Readonly<{ children: ReactNode }>) {
+=======
+export default function Root({ children }: { children: React.ReactNode }) {
+  const { headNodes, bodyNodes, htmlAttributes, bodyAttributes } = useServerDocumentContext();
+
+>>>>>>> 004452d
   return (
-    <html lang="en">
+    <html lang="en" {...htmlAttributes}>
       <head>
         <meta charSet="utf-8" />
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
@@ -28,10 +38,16 @@ export default function Root({ children }: Readonly<{ children: ReactNode }>) {
         <ScrollViewStyleReset />
 
         {/* Using raw CSS styles as an escape-hatch to ensure the background color never flickers in dark-mode. */}
+        {/* eslint-disable-next-line react-dom/no-dangerously-set-innerhtml */}
         <style dangerouslySetInnerHTML={{ __html: responsiveBackground }} />
         {/* Add any additional <head> elements that you want globally available on web... */}
+        {headNodes}
       </head>
-      <body>{children}</body>
+      <body {...bodyAttributes}>
+        {children}
+        {/* Loads the JavaScript that makes the page interactive */}
+        {bodyNodes}
+      </body>
     </html>
   );
 }

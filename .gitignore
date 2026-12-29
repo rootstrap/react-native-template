@@ -32,6 +32,7 @@ yarn-error.log
 
 expo-env.d.ts
 # @end expo-cli
+<<<<<<< HEAD
 
 # cli
 cli/README.md
@@ -41,3 +42,10 @@ PR_DESCRIPTION.md
 
 # PR review triage scratchpad (agents)
 PR_REVIEW_TRIAGE.md
+=======
+# Argent (opt-in AI device control). Flows and project config can be committed.
+.argent/secrets.env
+.argent/recordings/
+.argent/tmp/
+.argent/*.log
+>>>>>>> 004452d

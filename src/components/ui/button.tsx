@@ -1,5 +1,10 @@
+<<<<<<< HEAD
 import type { ComponentRef } from 'react';
 import type { PressableProps, View } from 'react-native';
+=======
+/* eslint-disable better-tailwindcss/no-unknown-classes */
+import type { PressableProps, ViewInstance } from 'react-native';
+>>>>>>> 004452d
 import type { VariantProps } from 'tailwind-variants';
 import { forwardRef, useMemo } from 'react';
 import { ActivityIndicator, Pressable, Text } from 'react-native';
@@ -94,6 +99,7 @@ type Props = {
   textClassName?: string;
 } & ButtonVariants & Omit<PressableProps, 'disabled'>;
 
+<<<<<<< HEAD
 export const Button = forwardRef<ComponentRef<typeof View>, Props>(
   (
     {
@@ -113,6 +119,13 @@ export const Button = forwardRef<ComponentRef<typeof View>, Props>(
       () => button({ variant, disabled, size }),
       [variant, disabled, size],
     );
+=======
+export function Button({ ref, label: text, loading = false, variant = 'default', disabled = false, size = 'default', className = '', testID, textClassName = '', ...props }: Props & { ref?: React.RefObject<ViewInstance | null> }) {
+  const styles = React.useMemo(
+    () => button({ variant, disabled, size }),
+    [variant, disabled, size],
+  );
+>>>>>>> 004452d
 
     const renderContent = (): PressableProps['children'] => {
       if (props?.children != null) {

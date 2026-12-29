@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { Stack } from 'expo-router';
 
 export default function AddPost() {
@@ -10,3 +11,6 @@ export default function AddPost() {
     />
   );
 }
+=======
+export { AddPostScreen as default } from '@/features/feed/add-post-screen';
+>>>>>>> 004452d

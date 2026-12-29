@@ -10,7 +10,7 @@ Mobile App </h1>
 - [Node.js](https://nodejs.org/en/) (version specified in `.nvmrc`)
 - [Git](https://git-scm.com/)
 - [Watchman](https://facebook.github.io/watchman/docs/install#buildinstall), required only for macOS or Linux users
-- [Pnpm](https://pnpm.io/installation)
+- [Bun](https://bun.sh/docs/installation) (package manager and script runner)
 - [Cursor](https://www.cursor.com/) or [VS Code Editor](https://code.visualstudio.com/download) ⚠️ Make sure to install all recommended extension from `.vscode/extensions.json`
 
 ### Node.js Version Management
@@ -40,19 +40,27 @@ git clone https://github.com/user/repo-name
 
 cd ./repo-name
 
-pnpm install
+bun install
 ```
 
 To run the app on ios
 
 ```sh
-pnpm ios
+bun ios
 ```
 
 To run the app on Android
 
 ```sh
-pnpm android
+bun android
+```
+
+## 🤖 AI device control (optional)
+
+To let your AI coding assistant run, tap through and debug the app on simulators and emulators, set up [Argent](https://argent.swmansion.com):
+
+```sh
+bun run argent:setup
 ```
 
 To build your app locally you can run any of the build scripts with --local.

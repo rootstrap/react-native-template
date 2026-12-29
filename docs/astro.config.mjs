@@ -1,6 +1,5 @@
-import { defineConfig } from 'astro/config';
+import { defineConfig, passthroughImageService } from 'astro/config';
 import starlight from '@astrojs/starlight';
-import { pluginLineNumbers } from '@expressive-code/plugin-line-numbers';
 import starlightLlmsTxt from 'starlight-llms-txt';
 
 const site = 'https://rootstrap.github.io';
@@ -26,9 +25,15 @@ export default defineConfig({
       components: {
         LastUpdated: './src/components/LastUpdated.astro',
       },
+<<<<<<< HEAD
       social: {
         github: 'https://github.com/rootstrap/react-native-template',
       },
+=======
+      social: [
+        { icon: 'github', label: 'GitHub', href: 'https://github.com/obytes/react-native-template-obytes' },
+      ],
+>>>>>>> 004452d
       head: [
         {
           tag: 'meta',
@@ -118,6 +123,11 @@ export default defineConfig({
               link: '/ui-and-theme/components/',
             },
             {
+              label: 'iPhone Duo & Wide Screens',
+              link: '/ui-and-theme/wide-screens/',
+              badge: 'new',
+            },
+            {
               label: 'Forms',
               link: '/ui-and-theme/forms/',
             },
@@ -140,6 +150,16 @@ export default defineConfig({
               link: '/guides/data-fetching/',
             },
             {
+              label: 'Native Networking (Nitro Fetch)',
+              link: '/guides/nitro-fetch/',
+              badge: 'new',
+            },
+            {
+              label: 'React Compiler',
+              link: '/guides/react-compiler/',
+              badge: 'new',
+            },
+            {
               label: 'Internationalization',
               link: '/guides/internationalization/',
             },
@@ -156,6 +176,11 @@ export default defineConfig({
               label: 'Upgrade Dependencies',
               link: '/guides/upgrading-deps/',
             },
+            {
+              label: 'Migrating to v10',
+              link: '/guides/migrating-to-v10/',
+              badge: 'new',
+            },
           ],
         },
         {
@@ -165,6 +190,15 @@ export default defineConfig({
             {
               label: 'Sentry Setup',
               link: '/recipes/sentry-setup/',
+            },
+            {
+              label: 'AI Device Control (Argent)',
+              link: '/recipes/argent-setup/',
+              badge: 'new',
+            },
+            {
+              label: 'Custom Tab Bar',
+              link: '/recipes/custom-tab-bar/',
               badge: 'new',
             },
           ],
@@ -212,7 +246,6 @@ export default defineConfig({
         {
           label: 'FAQ',
           link: '/faq',
-          badge: 'new',
         },
         {
           label: 'CHANGELOG',
@@ -225,7 +258,6 @@ export default defineConfig({
         {
           label: 'Reviews',
           link: '/reviews',
-          badge: 'new',
         },
         {
           label: 'Stay Updated',
@@ -236,10 +268,13 @@ export default defineConfig({
       lastUpdated: true,
     }),
   ],
-  // Process images with sharp: https://docs.astro.build/en/guides/assets/#using-sharp
   image: {
-    service: {
-      entrypoint: 'astro/assets/services/sharp',
+    service: passthroughImageService(),
+  },
+  // Prevent Vite from externalizing zod, which conflicts with the root project's zod@4
+  vite: {
+    ssr: {
+      noExternal: ['zod'],
     },
   },
 });

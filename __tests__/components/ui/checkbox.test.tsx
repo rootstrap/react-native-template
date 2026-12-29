@@ -13,8 +13,13 @@ describe('Checkbox component', () => {
   const CHECKBOX_LABEL = 'checkbox-label';
 
   it('<Checkbox /> renders correctly and call on change on Press', async () => {
+<<<<<<< HEAD:__tests__/components/ui/checkbox.test.tsx
     const mockOnChange = jest.fn((checked) => checked);
     render(
+=======
+    const mockOnChange = jest.fn(checked => checked);
+    const { user } = await setup(
+>>>>>>> 004452d:src/components/ui/checkbox.test.tsx
       <Checkbox
         testID="checkbox"
         onChange={mockOnChange}
@@ -39,9 +44,15 @@ describe('Checkbox component', () => {
     expect(mockOnChange).toHaveBeenCalledWith(true);
   });
 
+<<<<<<< HEAD:__tests__/components/ui/checkbox.test.tsx
   it("<CheckBox/> shouldn't change value while disabled", async () => {
     const mockOnChange = jest.fn((checked) => checked);
     render(
+=======
+  it('<CheckBox/> shouldn\'t change value while disabled', async () => {
+    const mockOnChange = jest.fn(checked => checked);
+    const { user } = await setup(
+>>>>>>> 004452d:src/components/ui/checkbox.test.tsx
       <Checkbox
         disabled={true}
         testID="checkbox"
@@ -56,8 +67,13 @@ describe('Checkbox component', () => {
     expect(mockOnChange).toHaveBeenCalledTimes(0);
   });
   it('<CheckBox/> Should render the correct label', async () => {
+<<<<<<< HEAD:__tests__/components/ui/checkbox.test.tsx
     const mockOnChange = jest.fn((checked) => checked);
     render(
+=======
+    const mockOnChange = jest.fn(checked => checked);
+    const { user } = await setup(
+>>>>>>> 004452d:src/components/ui/checkbox.test.tsx
       <Checkbox
         disabled={true}
         testID="checkbox"
@@ -118,8 +134,13 @@ describe('Radio component ', () => {
   const RADIO_LABEL = 'radio-label';
 
   it('<Radio /> renders correctly and call on change on Press', async () => {
+<<<<<<< HEAD:__tests__/components/ui/checkbox.test.tsx
     const mockOnChange = jest.fn((checked) => checked);
     render(
+=======
+    const mockOnChange = jest.fn(checked => checked);
+    const { user } = await setup(
+>>>>>>> 004452d:src/components/ui/checkbox.test.tsx
       <Radio
         testID="radio"
         onChange={mockOnChange}
@@ -139,8 +160,13 @@ describe('Radio component ', () => {
   });
 
   it('<Radio /> should render the correct label', async () => {
+<<<<<<< HEAD:__tests__/components/ui/checkbox.test.tsx
     const mockOnChange = jest.fn((checked) => checked);
     render(
+=======
+    const mockOnChange = jest.fn(checked => checked);
+    const { user } = await setup(
+>>>>>>> 004452d:src/components/ui/checkbox.test.tsx
       <Radio
         testID="radio"
         onChange={mockOnChange}
@@ -163,9 +189,15 @@ describe('Radio component ', () => {
     expect(mockOnChange).toHaveBeenCalledWith(true);
   });
 
+<<<<<<< HEAD:__tests__/components/ui/checkbox.test.tsx
   it("<Radio/> shouldn't change value while disabled", async () => {
     const mockOnChange = jest.fn((checked) => checked);
     render(
+=======
+  it('<Radio/> shouldn\'t change value while disabled', async () => {
+    const mockOnChange = jest.fn(checked => checked);
+    const { user } = await setup(
+>>>>>>> 004452d:src/components/ui/checkbox.test.tsx
       <Radio
         disabled={true}
         testID="radio"
@@ -185,8 +217,13 @@ describe('Switch component ', () => {
   const SWITCH_LABEL = 'switch-label';
 
   it('<Switch /> renders correctly and call on change on Press', async () => {
+<<<<<<< HEAD:__tests__/components/ui/checkbox.test.tsx
     const mockOnChange = jest.fn((checked) => checked);
     render(
+=======
+    const mockOnChange = jest.fn(checked => checked);
+    const { user } = await setup(
+>>>>>>> 004452d:src/components/ui/checkbox.test.tsx
       <Switch
         testID="switch"
         onChange={mockOnChange}
@@ -208,8 +245,13 @@ describe('Switch component ', () => {
   });
 
   it('<Switch /> should render the correct label', async () => {
+<<<<<<< HEAD:__tests__/components/ui/checkbox.test.tsx
     const mockOnChange = jest.fn((checked) => checked);
     render(
+=======
+    const mockOnChange = jest.fn(checked => checked);
+    const { user } = await setup(
+>>>>>>> 004452d:src/components/ui/checkbox.test.tsx
       <Switch
         testID="switch"
         onChange={mockOnChange}
@@ -231,9 +273,15 @@ describe('Switch component ', () => {
     expect(mockOnChange).toHaveBeenCalledWith(true);
   });
 
+<<<<<<< HEAD:__tests__/components/ui/checkbox.test.tsx
   it("<Switch/> shouldn't change value while disabled", async () => {
     const mockOnChange = jest.fn((checked) => checked);
     render(
+=======
+  it('<Switch/> shouldn\'t change value while disabled', async () => {
+    const mockOnChange = jest.fn(checked => checked);
+    const { user } = await setup(
+>>>>>>> 004452d:src/components/ui/checkbox.test.tsx
       <Switch
         disabled={true}
         testID="switch"

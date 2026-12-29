@@ -1,12 +1,18 @@
+/* eslint-disable react-refresh/only-export-components */
 import type { ImageProps } from 'expo-image';
 import { Image as NImage } from 'expo-image';
+<<<<<<< HEAD
 import { cssInterop } from 'nativewind';
+=======
+import * as React from 'react';
+import { withUniwind } from 'uniwind';
+>>>>>>> 004452d
 
 export type ImgProps = ImageProps & {
   className?: string;
 };
 
-cssInterop(NImage, { className: 'style' });
+const StyledImage = withUniwind(NImage);
 
 export function Image({
   style,
@@ -15,7 +21,7 @@ export function Image({
   ...props
 }: ImgProps) {
   return (
-    <NImage
+    <StyledImage
       className={className}
       placeholder={placeholder}
       style={style}

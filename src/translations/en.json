@@ -1,4 +1,5 @@
 {
+<<<<<<< HEAD
   "auth": {
     "signIn": {
       "buttons": {
@@ -62,6 +63,54 @@
     },
     "subtitle": "The right way to build your mobile app",
     "title": "React Native Template"
+=======
+  "add_post": {
+    "content_label": "Content",
+    "content_min": "Content must be at least 120 characters",
+    "error": "Error adding post",
+    "submit": "Add Post",
+    "success": "Post added successfully",
+    "title": "Add Post",
+    "title_label": "Title",
+    "title_min": "Title must be at least 10 characters"
+  },
+  "common": {
+    "no_data": "Sorry! No data found"
+  },
+  "feed": {
+    "create": "Create",
+    "load_error": "Error loading data",
+    "post": "Post",
+    "post_error": "Error loading post",
+    "title": "Feed"
+  },
+  "login": {
+    "description": "Welcome! 👋 This is a demo login screen! Feel free to use any email and password to sign in and try it out.",
+    "email": "Email",
+    "email_invalid": "Invalid email format",
+    "email_required": "Email is required",
+    "name": "Name",
+    "password": "Password",
+    "password_min": "Password must be at least 6 characters",
+    "password_required": "Password is required",
+    "submit": "Login",
+    "title": "Sign In"
+  },
+  "not_found": {
+    "go_home": "Go to home screen!",
+    "message": "This screen doesn't exist.",
+    "title": "Oops!"
+  },
+  "onboarding": {
+    "developer_experience": "🥷 Developer experience + Productivity",
+    "get_started": "Let's Get Started",
+    "maintained_libraries": "💪 Well-maintained third-party libraries",
+    "message": "Welcome to obytes app site",
+    "minimal_code": "🧩 Minimal code and dependencies",
+    "production_ready": "🚀 Production-ready",
+    "subtitle": "The right way to build your mobile app",
+    "title": "Obytes Starter"
+>>>>>>> 004452d
   },
   "settings": {
     "about": "About",
@@ -104,6 +153,7 @@
     "website": "Website"
   },
   "tabs": {
+<<<<<<< HEAD
     "create": "Create",
     "feed": "Feed",
     "style": "Style"
@@ -127,4 +177,11 @@
   "www": {
     "invalidUrl": "Invalid Url"
   }
+=======
+    "feed": "Feed",
+    "settings": "Settings",
+    "style": "Style"
+  },
+  "welcome": "Welcome to obytes app site"
+>>>>>>> 004452d
 }

@@ -11,6 +11,7 @@ type Props = {
 
 export const List = NFlashList;
 
+<<<<<<< HEAD
 export const EmptyList = memo(({ isLoading }: Props) => (
   <View className="min-h-[400px] flex-1 items-center justify-center">
     {isLoading
@@ -25,6 +26,24 @@ export const EmptyList = memo(({ isLoading }: Props) => (
         )}
   </View>
 ));
+=======
+export const EmptyList = React.memo(({ isLoading }: Props) => {
+  return (
+    <View className="min-h-[400px] flex-1 items-center justify-center">
+      {!isLoading
+        ? (
+            <View>
+              <NoData />
+              <Text tx="common.no_data" className="pt-4 text-center" />
+            </View>
+          )
+        : (
+            <ActivityIndicator />
+          )}
+    </View>
+  );
+});
+>>>>>>> 004452d
 
 export function NoData() {
   return (

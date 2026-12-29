@@ -1,4 +1,10 @@
+<<<<<<< HEAD
 import i18n, { dir, use } from 'i18next';
+=======
+/* eslint-disable react-refresh/only-export-components */
+import { getLocales } from 'expo-localization';
+import i18n from 'i18next';
+>>>>>>> 004452d
 import { initReactI18next } from 'react-i18next';
 import { I18nManager } from 'react-native';
 

@@ -1,5 +1,3 @@
-/* eslint-disable max-lines-per-function */
-
 import type { OptionType } from '@/components/ui';
 import { cleanup, fireEvent, render, screen, setup } from '@/lib/test-utils';
 
@@ -16,9 +14,9 @@ describe('Select component ', () => {
     { value: 'strawberry', label: 'Strawberry' },
     { value: 'vanilla', label: 'Vanilla' },
   ];
-  it('should render correctly ', () => {
+  it('should render correctly ', async () => {
     const onSelect = jest.fn();
-    render(
+    await render(
       <Select
         label="Select options"
         options={options}
@@ -30,9 +28,9 @@ describe('Select component ', () => {
     expect(screen.getByTestId(SELECT_LABEL)).toBeOnTheScreen();
   });
 
-  it('should render the label correctly ', () => {
+  it('should render the label correctly ', async () => {
     const onSelect = jest.fn();
-    render(
+    await render(
       <Select
         label="Select"
         options={options}
@@ -45,9 +43,9 @@ describe('Select component ', () => {
     expect(screen.getByTestId(SELECT_LABEL)).toHaveTextContent('Select');
   });
 
-  it('should render the error correctly ', () => {
+  it('should render the error correctly ', async () => {
     const onSelect = jest.fn();
-    render(
+    await render(
       <Select
         label="Select"
         options={options}
@@ -64,7 +62,11 @@ describe('Select component ', () => {
   });
 
   it('should open options modal on press', async () => {
+<<<<<<< HEAD:__tests__/components/ui/select.test.tsx
     setup(
+=======
+    const { user } = await setup(
+>>>>>>> 004452d:src/components/ui/select.test.tsx
       <Select
         label="Select"
         options={options}
@@ -84,7 +86,7 @@ describe('Select component ', () => {
   it('should call onSelect on selecting an option', async () => {
     const onSelect = jest.fn();
 
-    const { user } = setup(
+    const { user } = await setup(
       <Select options={options} onSelect={onSelect} testID="select" />,
     );
 

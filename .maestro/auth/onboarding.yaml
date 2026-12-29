@@ -2,7 +2,11 @@ appId: ${APP_ID}
 ---
 - clearState
 - launchApp
+<<<<<<< HEAD
 - assertVisible: React Native Template
+=======
+- assertVisible: Obytes Starter
+>>>>>>> 004452d
 - assertVisible: "Let's Get Started"
 - tapOn: "Let's Get Started"
 - assertVisible: Sign In

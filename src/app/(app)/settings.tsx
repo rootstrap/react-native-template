@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { Link } from 'expo-router';
 import { useColorScheme } from 'nativewind';
 import * as React from 'react';
@@ -94,3 +95,6 @@ export default function Settings() {
     </>
   );
 }
+=======
+export { SettingsScreen as default } from '@/features/settings/settings-screen';
+>>>>>>> 004452d

@@ -1,6 +1,6 @@
-import type { StoreApi, UseBoundStore } from 'zustand';
 import { Linking } from 'react-native';
 
+<<<<<<< HEAD
 export function openLinkInBrowser(url: string): void {
   void Linking.canOpenURL(url).then((canOpen) => {
     if (canOpen) {
@@ -25,4 +25,9 @@ export function createSelectors<
   }
 
   return store;
+=======
+export async function openLinkInBrowser(url: string) {
+  if (await Linking.canOpenURL(url))
+    await Linking.openURL(url);
+>>>>>>> 004452d
 }
